@@ -106,6 +106,8 @@ export const salesRecords = pgTable("sales_records", {
   // total stays right; the original price is kept here for display.
   returnedAt: timestamp("returned_at"),
   returnedSalePrice: decimal("returned_sale_price", { precision: 10, scale: 2 }),
+  // Set on sales imported from a marketplace report, e.g. "ebay:<order>:<item>", so re-imports skip them
+  externalId: varchar("external_id"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -265,6 +267,7 @@ export const insertSalesRecordSchema = createInsertSchema(salesRecords).omit({
   userId: true,
   returnedAt: true,
   returnedSalePrice: true,
+  externalId: true,
   createdAt: true,
   updatedAt: true,
 }).partial({

@@ -6,6 +6,8 @@ import { registerTeamRoutes, requireAccountOwner } from "./team";
 import { registerPasswordResetRoutes } from "./passwordReset";
 import { createRecurringFromExpense, registerAutomationRoutes } from "./automations";
 import { registerInsightRoutes } from "./insights";
+import { registerMarketplaceImportRoutes } from "./marketplaceImport";
+import { registerEbayRoutes } from "./ebay";
 import { checkTrialExpired } from "./trialMiddleware";
 import { checkSubscriptionLimit } from "./subscriptionMiddleware";
 import { getSubscriptionLimits } from "./subscriptionLimits";
@@ -30,6 +32,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerPasswordResetRoutes(app);
   registerAutomationRoutes(app, requireAuth, requireAccountOwner);
   registerInsightRoutes(app, requireAuth, checkTrialExpired);
+  registerMarketplaceImportRoutes(app, requireAuth, checkTrialExpired);
+  registerEbayRoutes(app);
 
   // Auth middleware
 

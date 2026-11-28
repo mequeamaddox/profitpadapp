@@ -32,8 +32,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Plus, Edit, Trash2, Download, Undo2 } from "lucide-react";
+import { Plus, Edit, Trash2, Download, Undo2, FileUp } from "lucide-react";
 import ReturnDialog from "@/components/sales/return-dialog";
+import MarketplaceImport from "@/components/sales/marketplace-import";
 import type { SalesRecord } from "@shared/schema";
 
 export default function Sales() {
@@ -69,6 +70,7 @@ export default function Sales() {
   }, [isAuthenticated, isLoading, toast, setLocation]);
 
   const [returningSale, setReturningSale] = useState<SalesRecord | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
   const { data: sales = [], isLoading: salesLoading } = useQuery<SalesRecord[]>({
     queryKey: ["/api/sales"],
     enabled: isAuthenticated,
@@ -170,7 +172,11 @@ export default function Sales() {
           style={{ paddingBottom: "150px" }}
         >
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
+                <FileUp className="h-4 w-4 md:mr-2" />
+                <span>Import eBay / Amazon</span>
+              </Button>
               <Button variant="outline" size="sm">
                 <Download className="h-4 w-4 md:mr-2" />
                 <span className="hidden md:inline">Export CSV</span>
@@ -333,6 +339,7 @@ export default function Sales() {
         </div>
       </main>
       <ReturnDialog sale={returningSale} onClose={() => setReturningSale(null)} />
+      <MarketplaceImport open={importOpen} onOpenChange={setImportOpen} />
     </div>
   );
 }
