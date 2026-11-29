@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /paypal/
+
+Sitemap: https://profitpadapp.com/sitemap.xml

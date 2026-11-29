@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { BarChart3, Package, DollarSign, Bell, Target, TrendingUp, CheckCircle2, Star, Upload, Calculator, LineChart } from "lucide-react";
 import { PLANS, PeriodToggle, PlanCard } from "@/components/billing/plans";
-import { ENTERPRISE_TEAM_SEATS, MONEY_BACK_DAYS, SUPPORT_EMAIL, type BillingPeriod } from "@shared/plans";
+import { ENTERPRISE_TEAM_SEATS, MONEY_BACK_DAYS, SUPPORT_EMAIL, activePromo, defaultPeriod, type BillingPeriod } from "@shared/plans";
 import { PublicHeader, PublicFooter } from "@/components/layout/public-layout";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
@@ -45,7 +45,7 @@ const FAQS: { q: string; a: string }[] = [
 ];
 
 export default function Landing() {
-  const [period, setPeriod] = useState<BillingPeriod>("monthly");
+  const [period, setPeriod] = useState<BillingPeriod>(defaultPeriod());
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // /pricing, /faq and /#pricing style links land on the right section
@@ -257,7 +257,9 @@ export default function Landing() {
               Simple, Transparent Pricing
             </h2>
             <p className="text-xl text-slate-600">
-              Less than the cost of one flip mistake per month
+              {activePromo()
+                ? activePromo()!.name + " sale: " + activePromo()!.percentOff + "% off every yearly plan until " + activePromo()!.endsLabel + "."
+                : "Less than the cost of one flip mistake per month"}
             </p>
           </div>
 

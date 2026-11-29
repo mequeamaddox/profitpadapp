@@ -6,8 +6,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BadgeCheck, Loader2, LogOut, ShieldCheck } from "lucide-react";
 import { BrandMark } from "@/components/layout/nav-panel";
+import PromoBanner from "@/components/promo-banner";
 import { PLANS, PeriodToggle, PlanCard } from "@/components/billing/plans";
-import { MONEY_BACK_DAYS, SUPPORT_EMAIL, isBillingPeriod, isPaidPlanId, planPrice, type BillingPeriod, type PaidPlanId } from "@shared/plans";
+import { MONEY_BACK_DAYS, SUPPORT_EMAIL, chargePrice, defaultPeriod, isBillingPeriod, isPaidPlanId, type BillingPeriod, type PaidPlanId } from "@shared/plans";
 
 export default function Onboarding() {
   const [, setLocation] = useLocation();
@@ -21,7 +22,7 @@ export default function Onboarding() {
     const period = params.get("period");
     return {
       plan: isPaidPlanId(plan) ? plan : null,
-      period: isBillingPeriod(period) ? period : "monthly",
+      period: isBillingPeriod(period) ? period : defaultPeriod(),
     } as { plan: PaidPlanId | null; period: BillingPeriod };
   });
   const [selectedPlan, setSelectedPlan] = useState<PaidPlanId>(picked.plan ?? "professional");
@@ -51,6 +52,7 @@ export default function Onboarding() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PromoBanner />
       <header className="border-b border-border/70 bg-background/80 px-5 py-4 backdrop-blur md:px-8">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <BrandMark />
@@ -77,7 +79,7 @@ export default function Onboarding() {
             <div className="mx-auto mt-7 max-w-md rounded-2xl border border-primary/30 bg-card p-5 shadow-card">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">You picked</p>
               <p className="mt-1 text-xl font-bold">
-                {PLANS.find((p) => p.id === selectedPlan)?.name} · ${planPrice(selectedPlan, period)}/
+                {PLANS.find((p) => p.id === selectedPlan)?.name} · ${chargePrice(selectedPlan, period)}/
                 {period === "monthly" ? "month" : "year"}
               </p>
               <Button

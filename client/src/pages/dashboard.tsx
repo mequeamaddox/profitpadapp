@@ -8,6 +8,7 @@ import QuickActions from "@/components/dashboard/quick-actions";
 import InventoryOverview from "@/components/dashboard/inventory-overview";
 import InventoryValue from "@/components/dashboard/inventory-value";
 import InventoryCapital from "@/components/dashboard/inventory-capital";
+import GettingStarted from "@/components/dashboard/getting-started";
 import PWAInstallPrompt from "@/components/pwa-install-prompt";
 
 export default function Dashboard() {
@@ -39,6 +40,7 @@ export default function Dashboard() {
         />
         <div className="flex-1 overflow-y-auto px-4 pb-32 pt-5 md:px-8 md:pt-6">
           <div className="mx-auto max-w-7xl">
+            <GettingStarted />
             <MetricsGrid />
 
             <div className="mb-4 grid grid-cols-1 gap-4 md:mb-6 md:gap-6 lg:grid-cols-3">

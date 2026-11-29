@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/table";
 import { Plus, Edit, Trash2, Download, Undo2, FileUp } from "lucide-react";
 import ReturnDialog from "@/components/sales/return-dialog";
+import { downloadCsv } from "@/lib/csv";
 import MarketplaceImport from "@/components/sales/marketplace-import";
 import type { SalesRecord } from "@shared/schema";
 
@@ -133,6 +134,27 @@ export default function Sales() {
     setEditingSale(null);
   };
 
+  const exportSales = () => {
+    const d = (v: unknown) => (v ? new Date(v as string).toISOString().slice(0, 10) : "");
+    downloadCsv(`profitpad-sales-${new Date().toISOString().slice(0, 10)}.csv`, [
+      ["Date sold", "Item", "Platform", "Sale price", "Item cost", "Platform fee", "Shipping", "Other fees", "Profit", "Returned", "Original sale price", "Notes"],
+      ...sales.map((s) => [
+        d(s.saleDate),
+        s.itemTitle,
+        s.platform ?? "",
+        s.salePrice,
+        s.purchasePrice ?? "0.00",
+        s.platformFee ?? "0.00",
+        s.shippingCost ?? "0.00",
+        s.otherFees ?? "0.00",
+        s.profit,
+        s.returnedAt ? d(s.returnedAt) : "",
+        s.returnedSalePrice ?? "",
+        s.notes ?? "",
+      ]),
+    ]);
+  };
+
   const formatSigned = (n: number) => (n < 0 ? "-" : "") + "$" + Math.abs(n).toFixed(2);
 
   const calculateProfit = (sale: SalesRecord) => {
@@ -177,7 +199,7 @@ export default function Sales() {
                 <FileUp className="h-4 w-4 md:mr-2" />
                 <span>Import eBay / Amazon</span>
               </Button>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" onClick={exportSales} disabled={sales.length === 0}>
                 <Download className="h-4 w-4 md:mr-2" />
                 <span className="hidden md:inline">Export CSV</span>
               </Button>

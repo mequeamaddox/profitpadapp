@@ -26,6 +26,7 @@ import { format } from "date-fns";
 import { type Expense } from "@shared/schema";
 import ExpenseForm from "@/components/forms/expense-form";
 import RecurringExpenses from "@/components/expenses/recurring-expenses";
+import { downloadCsv } from "@/lib/csv";
 import Sidebar from "@/components/layout/sidebar";
 import Header from "@/components/layout/header";
 
@@ -119,16 +120,7 @@ export default function Expenses() {
       expense.businessPurpose || "",
     ]);
 
-    const csvContent = [csvHeaders, ...csvData]
-      .map((row) => row.map((field) => `"${field}"`).join(","))
-      .join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv" });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `expenses_${format(new Date(), "yyyy-MM-dd")}.csv`;
-    a.click();
+    downloadCsv(`expenses_${format(new Date(), "yyyy-MM-dd")}.csv`, [csvHeaders, ...csvData]);
   };
 
   if (isLoading) {
