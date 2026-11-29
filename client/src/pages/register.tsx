@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { nextPath } from "@/lib/utils";
 import { PLANS } from "@/components/billing/plans";
-import { MONEY_BACK_DAYS, isBillingPeriod, isPaidPlanId, planPrice } from "@shared/plans";
+import { MONEY_BACK_DAYS, chargePrice, defaultPeriod, isBillingPeriod, isPaidPlanId } from "@shared/plans";
 
 export default function Register() {
   const { register } = useAuthContext();
@@ -26,7 +26,7 @@ export default function Register() {
   const planParam = params.get("plan");
   const periodParam = params.get("period");
   const chosenPlan = isPaidPlanId(planParam) ? PLANS.find((p) => p.id === planParam) : undefined;
-  const chosenPeriod = isBillingPeriod(periodParam) ? periodParam : "monthly";
+  const chosenPeriod = isBillingPeriod(periodParam) ? periodParam : defaultPeriod();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -74,7 +74,7 @@ export default function Register() {
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Your plan</p>
               <p className="font-bold">
-                {chosenPlan.name} · ${planPrice(chosenPlan.id, chosenPeriod)}/{chosenPeriod === "monthly" ? "month" : "year"}
+                {chosenPlan.name} · ${chargePrice(chosenPlan.id, chosenPeriod)}/{chosenPeriod === "monthly" ? "month" : "year"}
               </p>
             </div>
             <p className="max-w-[9rem] text-right text-xs text-muted-foreground">You'll pay by PayPal or card on the next step</p>

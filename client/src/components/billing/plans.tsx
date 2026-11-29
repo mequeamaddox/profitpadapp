@@ -1,6 +1,8 @@
 import { Check, Star, Crown, Building2, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ENTERPRISE_TEAM_SEATS, planPrice, type BillingPeriod, type PaidPlanId } from "@shared/plans";
+import { ENTERPRISE_TEAM_SEATS, activePromo, planPrice, salePrice, type BillingPeriod, type PaidPlanId } from "@shared/plans";
+
+const dollars = (v: string) => "$" + v.replace(/\.00$/, "");
 
 export interface Plan {
   id: PaidPlanId;
@@ -99,7 +101,7 @@ export function PeriodToggle({
                 value === period ? "bg-emerald-400/20 text-emerald-300" : "bg-emerald-50 text-emerald-700",
               )}
             >
-              2 months free
+              {activePromo()?.period === "yearly" ? activePromo()!.percentOff + "% off" : "2 months free"}
             </span>
           )}
         </button>
@@ -126,8 +128,17 @@ export function PlanCard({
   disabled?: boolean;
 }) {
   const featured = plan.popular;
-  const price = planPrice(plan.id, period);
+  const regular = planPrice(plan.id, period);
+  const sale = salePrice(plan.id, period);
+  const promo = activePromo();
+  const price = sale ?? regular;
   const perMonth = (parseFloat(price) / 12).toFixed(2);
+  const subline =
+    period !== "yearly"
+      ? ""
+      : sale
+        ? "$" + perMonth + "/mo · save $" + (parseFloat(regular) - parseFloat(sale)).toFixed(0)
+        : "$" + perMonth + "/mo · " + yearlySavings(plan.id) + " months free";
   return (
     <div
       className={cn(
@@ -172,14 +183,29 @@ export function PlanCard({
         {plan.tagline}
       </p>
 
-      <p className="mt-5 flex items-baseline gap-1">
+      {sale && promo && (
+        <p className="mt-4 inline-flex w-fit items-center rounded-full bg-rose-500 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+          {promo.percentOff}% off · {promo.name}
+        </p>
+      )}
+      <p className={cn("flex items-baseline gap-1", sale ? "mt-2" : "mt-5")}>
+        {sale && (
+          <span
+            className={cn(
+              "tabular mr-1 text-xl font-semibold line-through",
+              featured ? "text-white/50" : "text-muted-foreground",
+            )}
+          >
+            {dollars(regular)}
+          </span>
+        )}
         <span className="tabular text-4xl font-extrabold tracking-tight">${price}</span>
         <span className={cn("text-sm", featured ? "text-sidebar-foreground" : "text-muted-foreground")}>
           /{period === "monthly" ? "month" : "year"}
         </span>
       </p>
       <p className={cn("mt-1 h-5 text-xs", featured ? "text-emerald-300" : "text-emerald-700")}>
-        {period === "yearly" ? `$${perMonth}/mo · ${yearlySavings(plan.id)} months free` : ""}
+        {subline}
       </p>
 
       <ul className="mt-5 flex-1 space-y-3">

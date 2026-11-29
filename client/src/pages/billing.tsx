@@ -7,12 +7,13 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CalendarClock, ShieldCheck, Sparkles, LifeBuoy } from "lucide-react";
 import { PLANS, PLAN_NAMES, PeriodToggle, PlanCard } from "@/components/billing/plans";
-import { MONEY_BACK_DAYS, type BillingPeriod } from "@shared/plans";
+import { MONEY_BACK_DAYS, defaultPeriod, type BillingPeriod } from "@shared/plans";
+import PromoBanner from "@/components/promo-banner";
 
 export default function Billing() {
   const { user, isLoading } = useAuthContext();
   const { checkout, pendingPlan } = useCheckout("billing");
-  const [period, setPeriod] = useState<BillingPeriod>("monthly");
+  const [period, setPeriod] = useState<BillingPeriod>(defaultPeriod());
 
   if (isLoading) {
     return (
@@ -40,6 +41,7 @@ export default function Billing() {
       <Sidebar />
       <main className="flex flex-1 flex-col overflow-hidden">
         <Header title="Billing" subtitle="Your plan and payments" />
+        {user.teamRole !== "member" && <PromoBanner />}
 
         <div className="flex-1 overflow-y-auto px-4 pb-32 pt-5 md:px-8 md:pt-6">
           <div className="mx-auto max-w-6xl space-y-10">

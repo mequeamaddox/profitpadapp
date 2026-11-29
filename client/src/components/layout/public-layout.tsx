@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { BrandMark } from "./nav-panel";
 import { useAuthContext } from "@/context/auth-context";
 import { SUPPORT_EMAIL } from "@shared/plans";
+import PromoBanner from "@/components/promo-banner";
 
 const NAV = [
   { href: "/#features", label: "Features" },
@@ -15,6 +16,7 @@ export function PublicHeader() {
   const { user } = useAuthContext();
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur">
+      <PromoBanner onClick={() => (window.location.href = "/#pricing")} />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-8">
         <a href="/" aria-label="ProfitPad home">
           <BrandMark />

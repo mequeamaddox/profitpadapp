@@ -27,6 +27,54 @@ export function planPrice(plan: PaidPlanId, period: BillingPeriod): string {
   return PAID_PLAN_PRICES[plan][period];
 }
 
+/* ---------- sales ----------
+ * A sale lowers the price of payments made while it runs. Plans don't renew
+ * automatically, so later renewals are at the regular price on their own.
+ */
+export interface Promo {
+  name: string;
+  startsAt: string; // ISO, UTC
+  endsAt: string; // ISO, UTC
+  endsLabel: string; // shown to customers
+  period: BillingPeriod; // which billing period is discounted
+  percentOff: number; // for labels only; prices below are what's charged
+  prices: Record<PaidPlanId, string>;
+}
+
+export const PROMO: Promo | null = {
+  name: "Black Friday + Cyber Monday",
+  startsAt: "2026-11-27T05:00:00Z", // Fri Nov 27, 12:00am ET
+  endsAt: "2026-12-03T04:59:59Z", // Wed Dec 2, 11:59pm ET
+  endsLabel: "Wed, Dec 2 at 11:59pm ET",
+  period: "yearly",
+  percentOff: 40,
+  prices: { starter: "59.00", professional: "119.00", enterprise: "299.00" },
+};
+
+export function activePromo(now: Date = new Date()): Promo | null {
+  if (!PROMO) return null;
+  const t = now.getTime();
+  return t >= Date.parse(PROMO.startsAt) && t <= Date.parse(PROMO.endsAt) ? PROMO : null;
+}
+
+/** The sale price for this plan and period right now, or null if it isn't on sale. */
+export function salePrice(plan: PaidPlanId, period: BillingPeriod, now: Date = new Date()): string | null {
+  const promo = activePromo(now);
+  return promo && promo.period === period ? promo.prices[plan] : null;
+}
+
+/** What a payment made now costs. */
+export function chargePrice(plan: PaidPlanId, period: BillingPeriod, now: Date = new Date()): string {
+  return salePrice(plan, period, now) ?? planPrice(plan, period);
+}
+
+/** Every price an order for this plan could legitimately have been created at. */
+export function acceptablePrices(plan: PaidPlanId, period: BillingPeriod): string[] {
+  const prices = [planPrice(plan, period)];
+  if (PROMO && PROMO.period === period) prices.push(PROMO.prices[plan]);
+  return prices;
+}
+
 /** When a payment made now ends, extending any time left on the same plan. */
 export function extendPlan(
   currentTier: string | null | undefined,
@@ -48,3 +96,8 @@ export const MONEY_BACK_DAYS = 30;
 
 // Where customers reach us, including for money-back requests.
 export const SUPPORT_EMAIL = "support@profitpadapp.com";
+
+/** Billing period to show first: the one on sale, if any. */
+export function defaultPeriod(now: Date = new Date()): BillingPeriod {
+  return activePromo(now)?.period ?? "monthly";
+}

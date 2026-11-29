@@ -9,6 +9,8 @@ import {
 import {
   isBillingPeriod,
   isPaidPlanId,
+  acceptablePrices,
+  chargePrice,
   planPrice,
   type BillingPeriod,
   type PaidPlanId,
@@ -46,8 +48,10 @@ const ordersController = new OrdersController(client);
  * capture can be checked against who is capturing it and what they paid.
  */
 
-function planCustomId(userId: string, plan: PaidPlanId, period: BillingPeriod) {
-  return `${userId}:${plan}:${period}`;
+// The price is stamped on the order too, so a sale price is honoured even if
+// the buyer finishes paying just after the sale ends.
+function planCustomId(userId: string, plan: PaidPlanId, period: BillingPeriod, price: string) {
+  return `${userId}:${plan}:${period}:${price}`;
 }
 
 /**
@@ -62,6 +66,7 @@ export async function createPlanCheckout(
   returnUrl: string,
   cancelUrl: string,
 ): Promise<string> {
+  const price = chargePrice(plan, period);
   const { body } = await ordersController.createOrder({
     body: {
       intent: CheckoutPaymentIntent.Capture,
@@ -69,9 +74,9 @@ export async function createPlanCheckout(
         {
           amount: {
             currencyCode: "USD",
-            value: planPrice(plan, period),
+            value: price,
           },
-          customId: planCustomId(userId, plan, period),
+          customId: planCustomId(userId, plan, period, price),
           description: `ProfitPad ${plan} plan (${period})`,
         },
       ],
@@ -130,14 +135,17 @@ export async function capturePlanOrder(
   }
 
   const customId: string = capture.custom_id ?? order.purchase_units?.[0]?.custom_id ?? "";
-  const [orderUserId, plan, period] = customId.split(":");
+  const [orderUserId, plan, period, orderPrice] = customId.split(":");
   if (orderUserId !== userId || !isPaidPlanId(plan) || !isBillingPeriod(period)) {
     return { ok: false, reason: "Order does not belong to this user" };
   }
 
+  // Orders from before prices were stamped on them were always the regular price
+  const expected = orderPrice ?? planPrice(plan, period);
   if (
+    !acceptablePrices(plan, period).includes(expected) ||
     capture.amount?.currency_code !== "USD" ||
-    capture.amount?.value !== planPrice(plan, period)
+    capture.amount?.value !== expected
   ) {
     return { ok: false, reason: "Paid amount does not match the plan price" };
   }
