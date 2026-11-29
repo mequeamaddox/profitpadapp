@@ -13,7 +13,7 @@ import { randomUUID } from "crypto";
 // AWS_REGION and S3_BUCKET.
 let client: S3Client | null = null;
 
-function getClient(): S3Client {
+export function getClient(): S3Client {
   if (!client) {
     client = new S3Client({
       region: process.env.AWS_REGION || "auto",
@@ -24,7 +24,7 @@ function getClient(): S3Client {
   return client;
 }
 
-function getBucket(): string {
+export function getBucket(): string {
   const bucket = process.env.S3_BUCKET;
   if (!bucket) {
     throw new Error("S3_BUCKET not set. Configure an S3-compatible bucket.");

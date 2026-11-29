@@ -102,3 +102,16 @@ Preferred communication style: Simple, everyday language.
   - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `S3_BUCKET` — bucket for receipt uploads
   - `ANTHROPIC_API_KEY` — receipt OCR
   - `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` — billing (the `/paypal/*` routes return 503 without them)
+
+## Backups
+
+Neon's free plan keeps only 6 hours of history, so the app backs itself up:
+once a day (after 09:00 UTC) every table except login sessions and
+password-reset links is saved as gzipped JSON to the storage bucket at
+`backups/db-YYYY-MM-DD.json.gz`. The last 30 days are kept.
+
+To restore, create an empty database (e.g. a new Neon branch), create the
+tables with `DATABASE_URL=<new> npx drizzle-kit push`, download a backup
+from the bucket, then run
+`DATABASE_URL=<new> npx tsx scripts/restore-backup.ts db-YYYY-MM-DD.json.gz --confirm`.
+The script refuses to write into tables that already have data.
