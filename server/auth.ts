@@ -5,6 +5,7 @@ import type { Express, RequestHandler } from "express";
 import { pool } from "./db";
 import { storage } from "./storage";
 import { resolveAccount } from "./team";
+import { notifyNewSignup } from "./signupNotify";
 
 const PgSession = connectPg(session);
 
@@ -118,6 +119,9 @@ export async function registerHandler(req: any, res: any) {
     });
 
     req.session.userId = user.id;
+
+    // Fire and forget: the new user shouldn't wait on the owner's alert email.
+    void notifyNewSignup(user);
 
     return res.status(201).json(sanitizeUser(user));
   } catch (error) {
