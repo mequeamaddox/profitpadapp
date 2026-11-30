@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import { notifyNewSignup } from "./notify";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import type { Express, RequestHandler } from "express";
@@ -118,6 +119,7 @@ export async function registerHandler(req: any, res: any) {
     });
 
     req.session.userId = user.id;
+    notifyNewSignup(user);
 
     return res.status(201).json(sanitizeUser(user));
   } catch (error) {
