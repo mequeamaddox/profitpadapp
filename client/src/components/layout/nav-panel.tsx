@@ -78,10 +78,17 @@ const PLAN_LABELS: Record<string, string> = {
 export function BrandMark({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
-      <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-700 shadow-lg shadow-emerald-900/30">
-        <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 17l5-5 4 4 7-8" />
-          <path d="M15 8h5v5" />
+      <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-900 shadow-lg shadow-emerald-900/30">
+        {/* Price tag with a rising profit arrow */}
+        <svg viewBox="0 0 512 512" className="h-7 w-7" aria-hidden="true">
+          <g transform="rotate(-45 256 256) translate(256 256) scale(1.32) translate(-256 -256)">
+            <path d="M150 186 H322 L392 256 L322 326 H150 a28 28 0 0 1 -28 -28 V214 a28 28 0 0 1 28 -28Z" fill="#fff" />
+            <circle cx="322" cy="256" r="16" fill="#15845b" />
+            <g fill="none" stroke="#15845b" strokeWidth={19} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M150 290 L188 254 L216 274 L266 226" />
+              <path d="M236 224 L268 224 L268 256" />
+            </g>
+          </g>
         </svg>
       </div>
       <span className="text-lg font-extrabold tracking-tight">ProfitPad</span>

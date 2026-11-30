@@ -1,4 +1,4 @@
-const CACHE_NAME = 'profitpad-v1';
+const CACHE_NAME = 'profitpad-v2';
 const urlsToCache = [
   '/',
   '/src/main.tsx',
