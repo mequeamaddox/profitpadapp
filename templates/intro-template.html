@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:"DM Sans",sans-serif;background:#0b1a15}
+.sc{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 80px 260px}
+.glow{position:absolute;width:1200px;height:1200px;border-radius:50%;background:radial-gradient(circle,rgba(59,206,137,.28),rgba(11,26,21,0) 65%);left:-60px;top:240px}
+.hi{color:#fff;font-size:250px;font-weight:800;letter-spacing:-8px;line-height:.95}
+.hi span{color:#3bce89}
+.sub{color:#9fb3ab;font-size:56px;font-weight:700;margin-top:40px}
+.logo{width:300px;height:300px}
+.name{color:#fff;font-size:140px;font-weight:800;letter-spacing:-4px;margin-top:40px}
+.name span{color:#3bce89}
+.tag{color:#d7e3de;font-size:60px;font-weight:700;line-height:1.2;margin-top:40px}
+.tag b{color:#3bce89}
+.stamp{display:flex;align-items:center;gap:36px;background:#fff;border-radius:40px;padding:40px 60px;font-size:86px;font-weight:800;color:#111d1a;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.chk{width:100px;height:100px;border-radius:50%;background:#15845b;display:flex;align-items:center;justify-content:center;flex:none}
+.big{color:#fff;font-size:120px;font-weight:800;letter-spacing:-3px;line-height:1.05}
+.big span{color:#3bce89}
+.pill{margin-top:60px;background:linear-gradient(90deg,#e11d48,#f97316);color:#fff;font-size:48px;font-weight:800;border-radius:999px;padding:22px 48px}
+.url{margin-top:36px;background:#3bce89;color:#0b1a15;font-size:62px;font-weight:800;border-radius:28px;padding:28px 56px}
+</style></head><body>
+<div class="glow" id="glow"></div>
+
+<div class="sc" id="s1"><div class="hi" id="hi">Hi<br><span>TikTok</span></div><div class="sub" id="s1sub">we finally made an account</div></div>
+
+<div class="sc" id="s2">
+<svg class="logo" id="lg" viewBox="0 0 512 512"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f9d6c"/><stop offset="1" stop-color="#0b4d36"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#ga)"/><g transform="rotate(-45 256 256) translate(256 256) scale(1.32) translate(-256 -256)"><path d="M150 186 H322 L392 256 L322 326 H150 a28 28 0 0 1 -28 -28 V214 a28 28 0 0 1 28 -28Z" fill="#fff"/><circle cx="322" cy="256" r="16" fill="#15845b"/><g fill="none" stroke="#15845b" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M150 290 L188 254 L216 274 L266 226"/><path d="M236 224 L268 224 L268 256"/></g></g></svg>
+<div class="name" id="nm">We're Profit<span>Pad</span></div>
+<div class="tag" id="tg">the app that tells resellers<br>what they <b>actually</b> made</div>
+</div>
+
+<div class="sc" id="s3"><div class="stamp" id="st"><div class="chk"><svg width="60" height="60" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span id="stt"></span></div></div>
+
+<div class="sc" id="s4"><div class="big" id="b1">Follow for<br><span>flipping money</span><br>tips</div><div class="pill" id="b2">40% OFF THRU WED</div><div class="url" id="b3">profitpadapp.com</div></div>
+
+<script>
+const E=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+const back=x=>{x=Math.max(0,Math.min(1,x));const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const $=i=>document.getElementById(i);
+const stamps=["eBay fees","Shipping labels","Mileage","Real profit"];
+function show(id,a,b,t){const on=t>=a&&t<b;$(id).style.display=on?'flex':'none';return on}
+function render(t){
+  $('glow').style.transform=`translate(${Math.sin(t*0.8)*60}px,${Math.cos(t*0.6)*80}px)`;
+  if(show('s1',0,2.4,t)){const p=back(t/0.45);$('hi').style.transform=`scale(${0.4+0.6*p}) rotate(${(1-E(t/0.45))*-8}deg)`;$('hi').style.opacity=E(t/0.2);$('s1sub').style.opacity=E((t-0.9)/0.3)}
+  if(show('s2',2.4,5.6,t)){const l=t-2.4;$('lg').style.transform=`scale(${back(l/0.45)}) rotate(${(1-E(l/0.5))*25}deg)`;$('nm').style.opacity=E((l-0.35)/0.3);$('nm').style.transform=`translateY(${(1-E((l-0.35)/0.3))*50}px)`;$('tg').style.opacity=E((l-0.9)/0.35)}
+  if(show('s3',5.6,8.8,t)){const l=t-5.6,i=Math.min(3,Math.floor(l/0.8)),k=l-i*0.8;$('stt').textContent=stamps[i];$('st').style.transform=`scale(${0.6+0.4*back(k/0.25)}) rotate(${(i%2?3:-3)}deg)`;
+    if(i==3){$('st').style.background='#3bce89'} else $('st').style.background='#fff'}
+  if(show('s4',8.8,12,t)){const l=t-8.8;['b1','b2','b3'].forEach((id,i)=>{const p=E((l-i*0.25)/0.35);$(id).style.opacity=p;$(id).style.transform=`translateY(${(1-p)*50}px)`});
+    if(l>1.2)$('b3').style.transform=`scale(${1+0.04*Math.sin((l-1.2)*6)})`}
+}
+window.render=render;render(0);
+</script></body></html>

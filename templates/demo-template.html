@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:"DM Sans",sans-serif;background:#0b1a15}
+.scene{position:absolute;inset:0;display:none}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 90px 240px}
+.hook h1{color:#fff;font-size:104px;line-height:1.08;font-weight:800;letter-spacing:-2px}
+.hook h1 em{font-style:normal;color:#3bce89}
+.hook .sub{color:#9fb3ab;font-size:46px;margin-top:40px}
+.app{background:linear-gradient(180deg,#e8f7f0,#f6f8f7)}
+.top{position:absolute;top:140px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:22px}
+.logo{width:84px;height:84px}
+.brand{font-size:56px;font-weight:800;color:#111d1a;letter-spacing:-1px}
+.card{position:absolute;left:80px;right:80px;top:270px;background:#fff;border-radius:44px;box-shadow:0 30px 80px rgba(21,132,91,.18);padding:56px 60px}
+.card h2{font-size:52px;color:#111d1a;margin-bottom:36px;font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:2px solid #e0e6e3;font-size:42px;color:#65726d}
+.row .v{font-weight:700;color:#111d1a;min-width:10px}
+.row.fee .v{color:#dc2626}
+.row .tag{font-size:28px;background:#e8f7f0;color:#116949;border-radius:999px;padding:6px 18px;margin-left:16px;font-weight:700}
+.cursor{display:inline-block;width:4px;height:44px;background:#15845b;vertical-align:middle;margin-left:4px}
+.result{position:absolute;left:80px;right:80px;top:1130px;text-align:center}
+.think{font-size:54px;color:#65726d;font-weight:700}
+.think s{text-decoration-thickness:6px;text-decoration-color:#dc2626}
+.real{margin-top:24px;background:linear-gradient(135deg,#15845b,#116949);color:#fff;border-radius:40px;padding:40px 30px}
+.real .lab{font-size:40px;opacity:.85;font-weight:600}
+.real .num{font-size:150px;font-weight:800;letter-spacing:-3px;line-height:1.05}
+.real .m{font-size:36px;opacity:.85}
+.feat{background:#f6f8f7}
+.feat h2{font-size:78px;font-weight:800;color:#111d1a;line-height:1.1;margin-bottom:60px;letter-spacing:-1px}
+.list{display:flex;flex-direction:column;gap:30px;align-items:stretch;width:100%}
+.item{display:flex;align-items:center;gap:30px;background:#fff;border-radius:30px;padding:34px 40px;font-size:46px;font-weight:700;color:#111d1a;box-shadow:0 12px 34px rgba(17,29,26,.08);text-align:left}
+.chk{width:64px;height:64px;border-radius:50%;background:#15845b;flex:none;display:flex;align-items:center;justify-content:center}
+.cta{background:linear-gradient(160deg,#0b1a15,#101e1a 45%,#116949)}
+.pill{background:#f43f5e;color:#fff;font-weight:800;font-size:40px;letter-spacing:3px;border-radius:999px;padding:14px 36px}
+.cta h1{color:#fff;font-size:150px;font-weight:800;line-height:1;margin-top:46px;letter-spacing:-4px}
+.cta .yr{color:#3bce89;font-size:58px;font-weight:700;margin-top:18px}
+.cta .from{color:#fff;font-size:64px;font-weight:800;margin-top:60px}
+.cta .from s{color:#9fb3ab;font-weight:600;font-size:48px;margin-left:14px}
+.cta .ends{color:#fde68a;font-size:44px;font-weight:700;margin-top:30px}
+.cta .url{margin-top:70px;background:#3bce89;color:#0b1a15;font-size:58px;font-weight:800;border-radius:28px;padding:30px 54px}
+.cta .g{color:#9fb3ab;font-size:34px;margin-top:34px}
+</style></head><body>
+
+<div class="scene hook center" id="s1">
+  <h1>Do you <em>actually</em> know what you made flipping this year?</h1>
+  <div class="sub">Not revenue. Real profit.</div>
+</div>
+
+<div class="scene app" id="s2">
+  <div class="top"><svg class="logo" viewBox="0 0 512 512">
+<defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f9d6c"/><stop offset="1" stop-color="#0b4d36"/></linearGradient></defs>
+<rect width="512" height="512" rx="116" fill="url(#ga)"/>
+<g transform="rotate(-45 256 256) translate(256 256) scale(1.32) translate(-256 -256)">
+<path d="M150 186 H322 L392 256 L322 326 H150 a28 28 0 0 1 -28 -28 V214 a28 28 0 0 1 28 -28Z" fill="#fff"/>
+<circle cx="322" cy="256" r="16" fill="#15845b"/>
+<g fill="none" stroke="#15845b" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+<path d="M150 290 L188 254 L216 274 L266 226"/><path d="M236 224 L268 224 L268 256"/></g>
+</g></svg>
+<div class="brand">ProfitPad</div></div>
+  <div class="card">
+    <h2>Log a sale</h2>
+    <div class="row"><span>Item</span><span class="v" id="f0"></span></div>
+    <div class="row"><span>Sold on</span><span class="v" id="f1"></span></div>
+    <div class="row"><span>Paid</span><span class="v" id="f2"></span></div>
+    <div class="row"><span>Sold for</span><span class="v" id="f3"></span></div>
+    <div class="row"><span>Shipping</span><span class="v" id="f4"></span></div>
+    <div class="row fee" id="feerow"><span>eBay fee<span class="tag">auto</span></span><span class="v" id="f5"></span></div>
+  </div>
+  <div class="result" id="res">
+    <div class="think" id="think">You think: <s id="ts">$32.00</s></div>
+    <div class="real" id="real"><div class="lab">Real profit</div><div class="num" id="num">$0.00</div><div class="m" id="mg">47% margin after fees &amp; shipping</div></div>
+  </div>
+</div>
+
+<div class="scene feat center" id="s3">
+  <h2>Every flip. Every fee.<br>One app.</h2>
+  <div class="list">
+    <div class="item" id="i0"><div class="chk"><svg width="36" height="36" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Inventory → sale → profit</div>
+    <div class="item" id="i1"><div class="chk"><svg width="36" height="36" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Marketplace fees, auto-filled</div>
+    <div class="item" id="i2"><div class="chk"><svg width="36" height="36" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Expenses &amp; mileage</div>
+    <div class="item" id="i3"><div class="chk"><svg width="36" height="36" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>eBay &amp; Amazon imports</div>
+  </div>
+</div>
+
+<div class="scene cta center" id="s4">
+  <div class="pill">CYBER WEEK SALE</div>
+  <h1>40% OFF</h1>
+  <div class="yr">yearly plans</div>
+  <div class="from">From $59/yr <s>$99</s></div>
+  <div class="ends">Ends Wed 11:59pm ET</div>
+  <div class="url">profitpadapp.com</div>
+  <div class="g">30-day money-back guarantee</div>
+</div>
+
+<script>
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+const cl=(x)=>Math.max(0,Math.min(1,x));
+const $=id=>document.getElementById(id);
+const fields=["Vintage denim jacket","eBay","$8.00","$40.00","$7.50","$5.70"];
+// timeline (seconds): hook 0-3, app 3-11.5, features 11.5-15, cta 15-20
+function render(t){
+  const show=(id,a,b)=>{const el=$(id);const on=t>=a&&t<b;el.style.display=on?(el.classList.contains('center')?'flex':'block'):'none';return on};
+  if(show('s1',0,3)){
+    const p=ease(t/0.6);const el=$('s1');
+    el.querySelector('h1').style.transform=`translateY(${(1-p)*60}px)`;el.querySelector('h1').style.opacity=p;
+    el.querySelector('.sub').style.opacity=ease((t-1.2)/0.5);
+  }
+  if(show('s2',3,11.5)){
+    const lt=t-3;
+    // type fields: each field starts at 0.3+i*0.7, types over 0.5s
+    fields.forEach((f,i)=>{
+      const st=0.4+i*0.75, p=cl((lt-st)/0.45);
+      const el=$('f'+i); const n=Math.round(f.length*p);
+      el.innerHTML=f.slice(0,n)+(p>0&&p<1?'<span class="cursor"></span>':'');
+    });
+    $('feerow').style.background=lt>4.6&&lt<5.6?'#fef2f2':'transparent';
+    const r1=ease((lt-5.2)/0.4); $('think').style.opacity=r1;
+    $('ts').style.textDecorationLine=lt>5.9?'line-through':'none';
+    const r2=ease((lt-6.1)/0.4); $('real').style.opacity=r2; $('real').style.transform=`scale(${0.9+0.1*r2})`;
+    const c=cl((lt-6.3)/0.9); $('num').textContent='$'+(18.80*ease(c)).toFixed(2);
+    $('mg').style.opacity=ease((lt-7.2)/0.4);
+  }
+  if(show('s3',11.5,15)){
+    const lt=t-11.5;
+    $('s3').querySelector('h2').style.opacity=ease(lt/0.4);
+    for(let i=0;i<4;i++){const p=ease((lt-0.4-i*0.4)/0.35);const el=$('i'+i);el.style.opacity=p;el.style.transform=`translateX(${(1-p)*-80}px)`}
+  }
+  if(show('s4',15,20)){
+    const lt=t-15;const s=$('s4');
+    const parts=[...s.children];
+    parts.forEach((el,i)=>{const p=ease((lt-i*0.18)/0.4);el.style.opacity=p;el.style.transform=`translateY(${(1-p)*40}px)`});
+    const pulse=lt>2?1+0.035*Math.sin((lt-2)*5):1; s.querySelector('.url').style.transform=`scale(${pulse})`;
+  }
+}
+window.render=render;render(0);
+</script></body></html>
