@@ -13,6 +13,7 @@ import ForgotPassword from "@/pages/forgot-password";
 import ResetPassword from "@/pages/reset-password";
 import { Terms, Privacy, RefundPolicy, Contact } from "@/pages/legal";
 import Mileage from "@/pages/mileage";
+import Admin from "@/pages/admin";
 import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
 import Inventory from "@/pages/inventory";
@@ -120,6 +121,7 @@ function AuthenticatedRouter() {
           <Route path="/sales" component={Sales} />
           <Route path="/expenses" component={Expenses} />
           <Route path="/mileage" component={Mileage} />
+          <Route path="/admin" component={Admin} />
           <Route path="/reminders" component={Reminders} />
           <Route path="/reports" component={Reports} />
           <Route path="/research" component={Research} />

@@ -18,6 +18,7 @@ import {
   Users,
   type LucideIcon,
   Car,
+  ShieldCheck,
 } from "lucide-react";
 import type { User, Reminder } from "@shared/schema";
 
@@ -62,6 +63,7 @@ const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
         show: (u) => !!u?.teamRole || u?.subscriptionTier === "enterprise",
       },
       { name: "Billing", href: "/billing", icon: CreditCard },
+      { name: "Admin", href: "/admin", icon: ShieldCheck, show: (u) => !!u?.isAdmin },
       { name: "Settings", href: "/settings", icon: Settings, match: (l) => l.startsWith("/settings") },
       { name: "Help Center", href: "/help", icon: HelpCircle },
     ],
