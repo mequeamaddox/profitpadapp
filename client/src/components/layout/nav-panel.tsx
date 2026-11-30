@@ -18,6 +18,7 @@ import {
   Users,
   type LucideIcon,
   Car,
+  Boxes,
   ShieldCheck,
 } from "lucide-react";
 import type { User, Reminder } from "@shared/schema";
@@ -39,6 +40,7 @@ const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
     items: [
       { name: "Dashboard", href: "/", icon: Home, match: (l) => l === "/" },
       { name: "Inventory", href: "/inventory", icon: Package, match: (l) => l.startsWith("/inventory") },
+      { name: "Lots & Bundles", href: "/lots", icon: Boxes },
       { name: "Sales", href: "/sales", icon: DollarSign },
       { name: "Expenses", href: "/expenses", icon: Receipt },
       { name: "Mileage", href: "/mileage", icon: Car },

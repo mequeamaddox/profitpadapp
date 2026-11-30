@@ -823,6 +823,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deletePallet(id: string, userId: string): Promise<boolean> {
+    // Items stay in inventory; they just stop being linked to the lot
+    await db
+      .update(inventoryItems)
+      .set({ palletId: null, updatedAt: new Date() })
+      .where(and(eq(inventoryItems.palletId, id), eq(inventoryItems.userId, userId)));
     const result = await db
       .delete(pallets)
       .where(and(eq(pallets.id, id), eq(pallets.userId, userId)));
