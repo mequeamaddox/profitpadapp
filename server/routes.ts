@@ -18,7 +18,10 @@ import {
   insertExpenseSchema,
   insertPalletSchema,
   insertNotificationSettingsSchema,
+  payments,
 } from "@shared/schema";
+import { db } from "./db";
+import { registerAdminRoutes } from "./admin";
 import { extendPlan, isBillingPeriod, isPaidPlanId } from "@shared/plans";
 import { RECEIPT_SCANNING_ENABLED } from "@shared/features";
 import { z } from "zod";
@@ -34,6 +37,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerInsightRoutes(app, requireAuth, checkTrialExpired);
   registerMarketplaceImportRoutes(app, requireAuth, checkTrialExpired);
   registerEbayRoutes(app);
+  registerAdminRoutes(app, requireAuth);
 
   // Auth middleware
 
@@ -1419,6 +1423,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           result.period,
         );
         await storage.upsertUser({ ...user, subscriptionTier: result.plan, planExpiresAt });
+        await db.insert(payments).values({
+          userId,
+          plan: result.plan,
+          period: result.period,
+          amount: result.amount,
+          paypalOrderId: orderId,
+          paypalCaptureId: result.captureId,
+        });
 
         console.log(
           `User ${userId} paid for ${result.plan} ${result.period} until ${planExpiresAt.toISOString()} (PayPal capture ${result.captureId})`,

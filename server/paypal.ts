@@ -112,7 +112,7 @@ export function isAlreadyCaptured(error: unknown): boolean {
 }
 
 export type PlanCaptureResult =
-  | { ok: true; plan: PaidPlanId; period: BillingPeriod; captureId: string }
+  | { ok: true; plan: PaidPlanId; period: BillingPeriod; captureId: string; amount: string }
   | { ok: false; reason: string };
 
 export async function capturePlanOrder(
@@ -150,7 +150,7 @@ export async function capturePlanOrder(
     return { ok: false, reason: "Paid amount does not match the plan price" };
   }
 
-  return { ok: true, plan, period, captureId: capture.id };
+  return { ok: true, plan, period, captureId: capture.id, amount: expected };
 }
 
 /** A loggable summary of a PayPal SDK error that never includes request headers. */

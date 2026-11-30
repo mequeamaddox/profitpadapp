@@ -375,6 +375,21 @@ export const mileageTrips = pgTable("mileage_trips", {
 
 export type MileageTrip = typeof mileageTrips.$inferSelect;
 
+// Every PayPal payment for a plan (for the admin dashboard and refunds)
+export const payments = pgTable("payments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  plan: varchar("plan").notNull(),
+  period: varchar("period").notNull(),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  paypalOrderId: varchar("paypal_order_id"),
+  paypalCaptureId: varchar("paypal_capture_id"),
+  refundedAt: timestamp("refunded_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type Payment = typeof payments.$inferSelect;
+
 // One-time "forgot password" links. Only a hash of the token is stored.
 export const passwordResetTokens = pgTable("password_reset_tokens", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
