@@ -53,7 +53,16 @@ export function useCheckout(from: "billing" | "onboarding") {
   async function checkout(plan: PaidPlanId, period: BillingPeriod, autoRenew = false) {
     setPendingPlan(plan);
     try {
-      const res = await apiRequest("POST", autoRenew ? "/paypal/subscribe" : "/paypal/checkout", { plan, period, from });
+      let res: Response;
+      try {
+        res = await apiRequest("POST", autoRenew ? "/paypal/subscribe" : "/paypal/checkout", { plan, period, from });
+      } catch (error) {
+        // Auto-renew couldn't start (e.g. PayPal hiccup): fall back to a one-time payment so the sale isn't lost.
+        // A 409 means auto-renew is already on, which the buyer should hear about instead.
+        if (!autoRenew || String((error as Error)?.message).startsWith("409")) throw error;
+        toast({ title: "Auto-renew isn't available right now", description: "Taking you to a one-time payment instead." });
+        res = await apiRequest("POST", "/paypal/checkout", { plan, period, from });
+      }
       const { url } = await res.json();
       window.location.href = url;
     } catch (error) {
