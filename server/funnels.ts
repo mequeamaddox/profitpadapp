@@ -2,7 +2,7 @@ import crypto from "crypto";
 import type { Express, RequestHandler } from "express";
 import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "./db";
-import { emailLog, emailSuppressions, leads, payments, users, type User } from "@shared/schema";
+import { emailLog, emailSuppressions, leads, payments, subscriptions, users, type User } from "@shared/schema";
 import { MONEY_BACK_DAYS, PAID_PLAN_PRICES, PROMO, activePromo, SUPPORT_EMAIL } from "@shared/plans";
 import { feeRule } from "@shared/fees";
 import { appUrl, emailEnabled, escapeHtml, sendEmail } from "./email";
@@ -366,7 +366,7 @@ function renewMail(step: string, user: User, expires: Date): Mail {
   const when = expires.toLocaleDateString("en-US", { timeZone: "America/New_York", month: "long", day: "numeric" });
   const renew = { label: "Renew my plan", url: `${appUrl()}/billing?utm_source=email&utm_campaign=renew_${step}` };
   const copy: Record<string, { subject: string; lead: string }> = {
-    d14: { subject: `Your ProfitPad plan ends ${when}`, lead: `Heads up: your plan runs through ${when}. Plans don't renew automatically, so nothing will be charged unless you renew.` },
+    d14: { subject: `Your ProfitPad plan ends ${when}`, lead: `Heads up: your plan runs through ${when}. It won't renew by itself, so renew before then to keep adding items and sales. Tip: turn on auto-renew when you renew and you'll never have to think about it again.` },
     d3: { subject: `3 days left on your ProfitPad plan`, lead: `Your plan ends ${when}. Renew now and the new time is added on top, so you don't lose a day.` },
     d0: { subject: `Your ProfitPad plan ends today`, lead: `Your plan ends today. After that you can still see everything, but you won't be able to add items, sales or expenses until you renew.` },
     after3: { subject: `Your ProfitPad data is waiting`, lead: `Your plan ended on ${when}. All your items, sales and reports are safe. Renew any time to pick up right where you left off.` },
@@ -378,6 +378,19 @@ function renewMail(step: string, user: User, expires: Date): Mail {
     html: h1(step === "after3" ? "Pick up where you left off" : "Time to renew") + p(hi(user.firstName)) + p(c.lead),
     text: `${hi(user.firstName)}\n\n${c.lead}`,
     cta: renew,
+  };
+}
+
+function renewNoticeMail(user: User, next: Date, plan: string, period: string): Mail {
+  const when = next.toLocaleDateString("en-US", { timeZone: "America/New_York", month: "long", day: "numeric", year: "numeric" });
+  const price = (PAID_PLAN_PRICES as any)[plan]?.[period];
+  const lead = `Your ProfitPad plan renews automatically on ${when}${price ? ` for $${price}` : ""} through PayPal. Nothing to do if you want to keep it. To stop it, turn off auto-renew on your Billing page any time before then.`;
+  return {
+    subject: `Your ProfitPad plan renews on ${when}`,
+    preheader: lead,
+    html: h1("Renewal coming up") + p(hi(user.firstName)) + p(lead),
+    text: `${hi(user.firstName)}\n\n${lead}`,
+    cta: { label: "Manage auto-renew", url: `${appUrl()}/billing` },
   };
 }
 
@@ -430,9 +443,22 @@ export async function runFunnels(now = new Date()) {
   const userByEmail = new Map(allUsers.map((u) => [lower(u.email!), u]));
 
   /* renewals: transactional, runs even before the address is set */
+  const autoRenew = new Map(
+    (await db.select().from(subscriptions).where(inArray(subscriptions.status, ["ACTIVE", "APPROVED", "SUSPENDED"]))).map((s) => [s.userId, s]),
+  );
   for (const u of allUsers) {
     if (!budget()) break;
     if (!isPaid(u) || u.isAdmin || !u.planExpiresAt || stop.has(lower(u.email!))) continue;
+    const sub = autoRenew.get(u.id);
+    if (sub && sub.status === "ACTIVE") {
+      // Renews by itself: just a heads-up ~14 days before a yearly charge
+      const next = sub.nextBillingAt ? new Date(sub.nextBillingAt) : null;
+      const until = next ? next.getTime() - now.getTime() : -1;
+      if (next && sub.period === "yearly" && until > 3 * D && until <= 14 * D) {
+        if (await sendOnce(u.email!, "renew", `notice:${next.toISOString().slice(0, 10)}`, renewNoticeMail(u, next, sub.plan, sub.period))) sent++;
+      }
+      continue;
+    }
     const exp = new Date(u.planExpiresAt);
     const left = exp.getTime() - now.getTime();
     const step =

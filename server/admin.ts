@@ -2,6 +2,7 @@ import type { Express, RequestHandler } from "express";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db, pool } from "./db";
 import { payments, users } from "@shared/schema";
+import { activeSubscription, cancelSubscription } from "./subscriptions";
 import { isPaidPlanId } from "@shared/plans";
 
 /**
@@ -168,6 +169,15 @@ export function registerAdminRoutes(app: Express, requireAuth: RequestHandler) {
       .where(eq(users.id, req.params.id))
       .returning({ id: users.id });
     if (!u) return res.status(404).json({ message: "User not found" });
+    // Stop any auto-renew so PayPal doesn't charge them again
+    const sub = await activeSubscription(u.id);
+    if (sub) {
+      try {
+        await cancelSubscription(sub, "Plan ended by ProfitPad after a refund");
+      } catch (error) {
+        console.error(`Couldn't cancel auto-renew for ${u.id}:`, (error as Error)?.message);
+      }
+    }
     let refunded = 0;
     if (req.body?.markRefunded !== false) {
       const [latest] = await db

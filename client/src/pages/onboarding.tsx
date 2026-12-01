@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { BadgeCheck, Loader2, LogOut, ShieldCheck } from "lucide-react";
 import { BrandMark } from "@/components/layout/nav-panel";
 import PromoBanner from "@/components/promo-banner";
+import { AutoRenewChoice } from "@/components/billing/auto-renew";
 import { PLANS, PeriodToggle, PlanCard } from "@/components/billing/plans";
 import { MONEY_BACK_DAYS, SUPPORT_EMAIL, chargePrice, defaultPeriod, isBillingPeriod, isPaidPlanId, type BillingPeriod, type PaidPlanId } from "@shared/plans";
 
@@ -27,6 +28,7 @@ export default function Onboarding() {
   });
   const [selectedPlan, setSelectedPlan] = useState<PaidPlanId>(picked.plan ?? "professional");
   const [period, setPeriod] = useState<BillingPeriod>(picked.period);
+  const [autoRenew, setAutoRenew] = useState(true);
 
   if (authLoading) {
     return (
@@ -85,7 +87,7 @@ export default function Onboarding() {
               <Button
                 className="mt-4 h-11 w-full text-base"
                 disabled={pendingPlan !== null}
-                onClick={() => checkout(selectedPlan, period)}
+                onClick={() => checkout(selectedPlan, period, autoRenew)}
               >
                 {pendingPlan ? <Loader2 className="animate-spin" /> : null}
                 {pendingPlan ? "Taking you to checkout…" : "Continue to secure checkout"}
@@ -95,6 +97,9 @@ export default function Onboarding() {
           ) : null}
           <div className="mt-6">
             <PeriodToggle value={period} onChange={setPeriod} />
+          </div>
+          <div className="mt-5">
+            <AutoRenewChoice value={autoRenew} onChange={setAutoRenew} period={period} />
           </div>
         </div>
 
@@ -107,7 +112,7 @@ export default function Onboarding() {
               selected={selectedPlan === plan.id}
               onSelect={() => {
                 setSelectedPlan(plan.id);
-                checkout(plan.id, period);
+                checkout(plan.id, period, autoRenew);
               }}
               disabled={pendingPlan !== null}
               actionLabel={pendingPlan === plan.id ? "Taking you to checkout…" : `Get ${plan.name}`}

@@ -21,7 +21,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Will I be charged automatically? How do I cancel?",
-    a: "Plans never renew automatically. A monthly payment covers 30 days and a yearly payment covers a full year. When it's up, you choose whether to renew, so there's nothing to cancel and no surprise charges.",
+    a: "Only if you choose auto-renew at checkout. With auto-renew on, PayPal charges you each month or year and you can turn it off any time from your Billing page in one click, keeping the time you've paid for. Prefer to pay once? Untick auto-renew and a monthly payment covers 30 days and a yearly payment a full year, with nothing to cancel. Yearly subscribers get an email before each renewal.",
   },
   {
     q: "What happens to my data if my plan ends?",
@@ -279,7 +279,7 @@ export default function Landing() {
             ))}
           </div>
           <p className="text-center text-slate-600 mt-8">
-            Pay with PayPal or a debit/credit card. Plans never renew automatically. Every plan is backed by a{" "}
+            Pay with PayPal or a debit/credit card. Auto-renew or pay once, your choice, and cancel any time in one click. Every plan is backed by a{" "}
             <a href="/refund-policy" className="font-medium text-primary hover:underline">{MONEY_BACK_DAYS}-day money-back guarantee</a>.
           </p>
         </div>

@@ -54,9 +54,12 @@ export function Terms() {
           You pay up front through PayPal, with a PayPal account or a debit or credit card.
         </li>
         <li>
-          A monthly payment covers 30 days and a yearly payment covers 365 days, starting on the day you pay.{" "}
-          <strong>Plans do not renew automatically</strong>: we never charge you again unless you choose to renew.
-          Renewing the same plan early adds the new time on top of the time you have left; switching to a different plan starts it from the day you pay.
+          At checkout you choose <strong>auto-renew</strong> or a <strong>one-time payment</strong>. With auto-renew, PayPal
+          charges the plan's price at the start of each billing period (monthly or yearly) until you turn it off. You can turn it off
+          any time on the Billing page; you keep the time already paid for and aren't charged again. Yearly subscribers get an
+          email reminder before each renewal. A one-time payment covers 30 days (monthly) or 365 days (yearly), starting on the day
+          you pay, and is never charged again unless you choose to renew. Renewing the same plan early adds the new time on top of
+          the time you have left; switching to a different plan starts it from the day you pay.
         </li>
         <li>
           When your paid time runs out, your data stays in your account but you won't be able to add new records
@@ -110,7 +113,7 @@ export function Terms() {
 
       <h2>10. Closing your account</h2>
       <p>
-        You can stop using ProfitPad at any time. Since plans don't renew automatically, there's nothing to cancel. To
+        You can stop using ProfitPad at any time. If auto-renew is on, turn it off on the Billing page (or in your PayPal account) so you aren't charged again. To
         have your account and data deleted, email <Email />. We may close accounts that break these terms, and will
         refund any unused paid time if we close your account without cause.
       </p>
@@ -249,10 +252,11 @@ export function RefundPolicy() {
       </ol>
       <p>Once a refund is issued, your paid plan ends.</p>
 
-      <h2>No automatic renewals</h2>
+      <h2>Renewals</h2>
       <p>
-        ProfitPad plans don't renew automatically. Each payment covers 30 days (monthly) or 365 days (yearly), and we
-        never charge you again unless you choose to renew. So there's nothing to cancel, and no surprise charges.
+        If you chose auto-renew, PayPal charges you at the start of each billing period until you turn it off on your Billing
+        page; yearly subscribers get an email before each renewal. If you paid once, each payment covers 30 days (monthly) or
+        365 days (yearly) and we never charge you again unless you choose to renew.
       </p>
 
       <h2>Later payments</h2>
