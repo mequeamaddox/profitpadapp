@@ -17,6 +17,7 @@ export async function sendEmail(opts: {
   text: string;
   html: string;
   headers?: Record<string, string>;
+  from?: string;
 }) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -25,7 +26,7 @@ export async function sendEmail(opts: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: process.env.MAIL_FROM || "ProfitPad <no-reply@profitpadapp.com>",
+      from: opts.from || process.env.MAIL_FROM || "ProfitPad <no-reply@profitpadapp.com>",
       to: [opts.to],
       reply_to: SUPPORT_EMAIL,
       subject: opts.subject,

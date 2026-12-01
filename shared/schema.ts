@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   index,
+  uniqueIndex,
   jsonb,
   pgTable,
   timestamp,
@@ -446,3 +447,34 @@ export interface DashboardMetrics {
   profitChange?: string;
   itemsSoldChange?: string;
 }
+
+// ---------- Email funnel ----------
+
+// People who asked for the free cheat sheet on the homepage
+export const leads = pgTable("leads", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email").notNull().unique(), // lowercased
+  source: varchar("source"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Every funnel email sent; the unique key means no one gets the same email twice
+export const emailLog = pgTable(
+  "email_log",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    recipient: varchar("recipient").notNull(), // lowercased email
+    campaign: varchar("campaign").notNull(),
+    step: varchar("step").notNull(),
+    sentAt: timestamp("sent_at").defaultNow(),
+  },
+  (t) => [uniqueIndex("email_log_once").on(t.recipient, t.campaign, t.step)],
+);
+
+// Addresses that unsubscribed from funnel emails
+export const emailSuppressions = pgTable("email_suppressions", {
+  email: varchar("email").primaryKey(), // lowercased
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type Lead = typeof leads.$inferSelect;

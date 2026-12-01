@@ -8,6 +8,7 @@ import { ENTERPRISE_TEAM_SEATS, MONEY_BACK_DAYS, SUPPORT_EMAIL, activePromo, def
 import { PublicHeader, PublicFooter } from "@/components/layout/public-layout";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
+import LeadCapture from "@/components/lead-capture";
 
 const FAQS: { q: string; a: string }[] = [
   {
@@ -281,6 +282,11 @@ export default function Landing() {
             Pay with PayPal or a debit/credit card. Plans never renew automatically. Every plan is backed by a{" "}
             <a href="/refund-policy" className="font-medium text-primary hover:underline">{MONEY_BACK_DAYS}-day money-back guarantee</a>.
           </p>
+        </div>
+
+        {/* Free cheat sheet: email capture for visitors not ready to buy */}
+        <div className="mb-20 scroll-mt-24" id="cheat-sheet">
+          <LeadCapture />
         </div>
 
         {/* FAQ */}
