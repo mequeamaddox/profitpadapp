@@ -478,3 +478,22 @@ export const emailSuppressions = pgTable("email_suppressions", {
 });
 
 export type Lead = typeof leads.$inferSelect;
+
+// ---------- Auto-renew (PayPal Subscriptions) ----------
+export const subscriptions = pgTable("subscriptions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  paypalSubscriptionId: varchar("paypal_subscription_id").notNull().unique(),
+  plan: varchar("plan").notNull(),
+  period: varchar("period").notNull(),
+  // PayPal status: APPROVAL_PENDING, APPROVED, ACTIVE, SUSPENDED, CANCELLED, EXPIRED (ABANDONED = never approved)
+  status: varchar("status").notNull(),
+  nextBillingAt: timestamp("next_billing_at"),
+  // Time of the last PayPal payment applied to the plan, so each is applied once
+  lastPaymentAt: timestamp("last_payment_at"),
+  cancelledAt: timestamp("cancelled_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type Subscription = typeof subscriptions.$inferSelect;

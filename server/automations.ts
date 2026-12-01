@@ -8,6 +8,7 @@ import { SUPPORT_EMAIL } from "@shared/plans";
 import { appUrl, emailEnabled, escapeHtml, sendEmail } from "./email";
 import { runDailyBackup } from "./backup";
 import { runFunnels } from "./funnels";
+import { runSubscriptionSync } from "./subscriptions";
 
 /* ---------- shared helpers ---------- */
 
@@ -356,6 +357,11 @@ export function startAutomations() {
       await runWeeklyDigests();
     } catch (error) {
       console.error("Weekly summary run failed:", (error as Error)?.message);
+    }
+    try {
+      await runSubscriptionSync();
+    } catch (error) {
+      console.error("Subscription sync failed:", (error as Error)?.message);
     }
     try {
       await runFunnels();

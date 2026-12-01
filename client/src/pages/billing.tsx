@@ -9,11 +9,15 @@ import { CalendarClock, ShieldCheck, Sparkles, LifeBuoy } from "lucide-react";
 import { PLANS, PLAN_NAMES, PeriodToggle, PlanCard } from "@/components/billing/plans";
 import { MONEY_BACK_DAYS, defaultPeriod, type BillingPeriod } from "@shared/plans";
 import PromoBanner from "@/components/promo-banner";
+import { AutoRenewCard, AutoRenewChoice, useAutoRenew } from "@/components/billing/auto-renew";
 
 export default function Billing() {
   const { user, isLoading } = useAuthContext();
   const { checkout, pendingPlan } = useCheckout("billing");
   const [period, setPeriod] = useState<BillingPeriod>(defaultPeriod());
+  const [autoRenew, setAutoRenew] = useState(true);
+  const { data: renewState } = useAutoRenew();
+  const renewOn = renewState?.on === true;
 
   if (isLoading) {
     return (
@@ -56,7 +60,9 @@ export default function Billing() {
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Current plan</p>
                     <p className="mt-0.5 text-xl font-bold">{isAdmin ? "Admin · full access" : PLAN_NAMES[tier] ?? tier}</p>
                     <p className="mt-0.5 text-sm text-muted-foreground">
-                      {isTeammate
+                      {renewOn && !isTeammate && !planExpired
+                        ? `Active${planEnd ? ` through ${fmtDate(planEnd)}` : ""}, renewing automatically.`
+                        : isTeammate
                         ? `You're on ${user.teamOwnerName ?? "your owner"}'s team. They manage the plan and billing.`
                         : isAdmin
                         ? "Admin accounts have every feature with no limits."
@@ -79,6 +85,8 @@ export default function Billing() {
               </div>
             </Card>
 
+            {!isTeammate && <AutoRenewCard state={renewState} />}
+
             {/* Plans (the account owner pays; teammates don't) */}
             {!isTeammate && (
             <section>
@@ -90,6 +98,11 @@ export default function Billing() {
                 <div className="mt-5">
                   <PeriodToggle value={period} onChange={setPeriod} />
                 </div>
+                {!renewOn && (
+                  <div className="mt-5">
+                    <AutoRenewChoice value={autoRenew} onChange={setAutoRenew} period={period} />
+                  </div>
+                )}
               </div>
               <div className="grid grid-cols-1 gap-5 md:grid-cols-3 md:items-stretch">
                 {PLANS.map((plan) => {
@@ -100,11 +113,13 @@ export default function Billing() {
                       plan={plan}
                       period={period}
                       current={isCurrent}
-                      onSelect={() => checkout(plan.id, period)}
+                      onSelect={() => checkout(plan.id, period, autoRenew && !renewOn)}
                       disabled={pendingPlan !== null}
                       actionLabel={
                         pendingPlan === plan.id
                           ? "Taking you to checkout…"
+                          : isCurrent && renewOn
+                          ? `Pay ahead · add ${period === "monthly" ? "a month" : "a year"}`
                           : isCurrent
                           ? `Renew ${plan.name} · add ${period === "monthly" ? "a month" : "a year"}`
                           : `Choose ${plan.name}`
