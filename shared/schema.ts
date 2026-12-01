@@ -497,3 +497,20 @@ export const subscriptions = pgTable("subscriptions", {
 });
 
 export type Subscription = typeof subscriptions.$inferSelect;
+
+// ---------- Site visits (first-party, anonymous) ----------
+export const siteVisits = pgTable(
+  "site_visits",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    visitorId: varchar("visitor_id").notNull(), // random id kept in the visitor's browser
+    userId: varchar("user_id"), // set once they're signed in
+    path: varchar("path").notNull(),
+    source: varchar("source").notNull(), // TikTok, Google, Email, Direct...
+    referrerHost: varchar("referrer_host"),
+    campaign: varchar("campaign"),
+    device: varchar("device"),
+    createdAt: timestamp("created_at").defaultNow(),
+  },
+  (t) => [index("site_visits_created_at").on(t.createdAt), index("site_visits_visitor").on(t.visitorId)],
+);
