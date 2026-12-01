@@ -7,6 +7,7 @@ import { expenses, recurringExpenses, users, type RecurringExpense, type User } 
 import { SUPPORT_EMAIL } from "@shared/plans";
 import { appUrl, emailEnabled, escapeHtml, sendEmail } from "./email";
 import { runDailyBackup } from "./backup";
+import { runFunnels } from "./funnels";
 
 /* ---------- shared helpers ---------- */
 
@@ -355,6 +356,11 @@ export function startAutomations() {
       await runWeeklyDigests();
     } catch (error) {
       console.error("Weekly summary run failed:", (error as Error)?.message);
+    }
+    try {
+      await runFunnels();
+    } catch (error) {
+      console.error("Email funnel run failed:", (error as Error)?.message);
     }
     try {
       await runDailyBackup();

@@ -10,6 +10,7 @@ import { registerMarketplaceImportRoutes } from "./marketplaceImport";
 import { registerEbayRoutes } from "./ebay";
 import { checkTrialExpired } from "./trialMiddleware";
 import { registerLotRoutes } from "./lots";
+import { registerFunnelRoutes } from "./funnels";
 import { checkSubscriptionLimit } from "./subscriptionMiddleware";
 import { getSubscriptionLimits } from "./subscriptionLimits";
 import {
@@ -38,6 +39,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerInsightRoutes(app, requireAuth, checkTrialExpired);
   registerMarketplaceImportRoutes(app, requireAuth, checkTrialExpired);
   registerLotRoutes(app, requireAuth, checkTrialExpired);
+  registerFunnelRoutes(app, requireAuth);
   registerEbayRoutes(app);
   registerAdminRoutes(app, requireAuth);
 
