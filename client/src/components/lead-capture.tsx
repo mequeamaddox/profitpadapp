@@ -37,7 +37,7 @@ export default function LeadCapture({ source = "homepage" }: { source?: string }
         <div className="flex flex-col items-center gap-3 text-center">
           <CheckCircle2 className="h-10 w-10 text-primary" />
           <h3 className="text-2xl font-bold">Check your inbox</h3>
-          <p className="text-slate-600">Your cheat sheet is on its way. If you don't see it in a few minutes, look in Promotions or Spam.</p>
+          <p className="text-slate-600">Your cheat sheet is on its way to your inbox. If you don't see it soon, check Promotions or Spam.</p>
         </div>
       ) : (
         <div className="flex flex-col items-center gap-4 text-center">
