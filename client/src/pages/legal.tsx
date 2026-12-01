@@ -156,6 +156,11 @@ export function Privacy() {
           <strong>Technical basics:</strong> a sign-in cookie that keeps you logged in, and standard server logs (such
           as IP address and time of request) used for security and fixing problems.
         </li>
+        <li>
+          <strong>Visit counts:</strong> when you view a page we note the page, the site or link you came from, and whether
+          you're on a phone or computer, with a random ID saved in your browser so a repeat visit isn't counted twice. We
+          don't store your IP address with it, don't use a third-party analytics service, and delete it after about a year.
+        </li>
       </ul>
 
       <h2>What we don't do</h2>

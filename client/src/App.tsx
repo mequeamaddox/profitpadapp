@@ -5,6 +5,7 @@ import { getQueryFn } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuthContext } from "@/context/auth-context";
+import VisitTracker from "@/components/visit-tracker";
 import { BarChart3 } from "lucide-react";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
@@ -170,6 +171,7 @@ function App() {
       <TooltipProvider>
         <AuthProvider>
           <Toaster />
+          <VisitTracker />
           <AuthenticatedRouter />
         </AuthProvider>
       </TooltipProvider>

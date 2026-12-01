@@ -9,6 +9,7 @@ import { appUrl, emailEnabled, escapeHtml, sendEmail } from "./email";
 import { runDailyBackup } from "./backup";
 import { runFunnels } from "./funnels";
 import { runSubscriptionSync } from "./subscriptions";
+import { pruneVisits } from "./traffic";
 
 /* ---------- shared helpers ---------- */
 
@@ -357,6 +358,11 @@ export function startAutomations() {
       await runWeeklyDigests();
     } catch (error) {
       console.error("Weekly summary run failed:", (error as Error)?.message);
+    }
+    try {
+      await pruneVisits();
+    } catch (error) {
+      console.error("Visit cleanup failed:", (error as Error)?.message);
     }
     try {
       await runSubscriptionSync();

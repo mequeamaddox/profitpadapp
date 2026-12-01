@@ -12,6 +12,7 @@ import { checkTrialExpired } from "./trialMiddleware";
 import { registerLotRoutes } from "./lots";
 import { registerFunnelRoutes } from "./funnels";
 import { registerSubscriptionRoutes } from "./subscriptions";
+import { registerTrafficRoutes } from "./traffic";
 import { checkSubscriptionLimit } from "./subscriptionMiddleware";
 import { getSubscriptionLimits } from "./subscriptionLimits";
 import {
@@ -42,6 +43,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerLotRoutes(app, requireAuth, checkTrialExpired);
   registerFunnelRoutes(app, requireAuth);
   registerSubscriptionRoutes(app, requireAuth, requireAccountOwner);
+  registerTrafficRoutes(app, requireAuth);
   registerEbayRoutes(app);
   registerAdminRoutes(app, requireAuth);
 

@@ -12,6 +12,7 @@ import { useAuthContext } from "@/context/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { downloadCsv } from "@/lib/csv";
+import TrafficCard from "@/components/admin/traffic-card";
 import { cn } from "@/lib/utils";
 import { Download, Search, UserPlus, Users, Wallet, Percent } from "lucide-react";
 import type { PaidPlanId } from "@shared/plans";
@@ -160,6 +161,8 @@ export default function Admin() {
               <Stat icon={Wallet} label="Revenue (30 days)" value={overview ? usd(overview.revenue.month) : "—"}
                 sub={overview ? `${usd(overview.revenue.allTime)} all time · ${overview.revenue.refunds} refunded` : undefined} />
             </div>
+
+            <TrafficCard />
 
             {/* Chart */}
             <Card className="p-5">
