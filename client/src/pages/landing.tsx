@@ -49,6 +49,15 @@ export default function Landing() {
   const [period, setPeriod] = useState<BillingPeriod>(defaultPeriod());
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
+  // Visitors tapping the link in our TikTok/Instagram bio land on the homepage in
+  // the app's built-in browser; send them to the short phone-first page instead.
+  useEffect(() => {
+    const inApp = /musical_ly|bytedance|tiktok|Instagram/i.test(navigator.userAgent);
+    if (inApp && window.location.pathname === "/" && !window.location.hash) {
+      window.location.replace(`/go${window.location.search}`);
+    }
+  }, []);
+
   // /pricing, /faq and /#pricing style links land on the right section
   useEffect(() => {
     const fromPath = window.location.pathname.replace(/^\//, "");

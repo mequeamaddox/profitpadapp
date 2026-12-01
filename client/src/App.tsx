@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuthContext } from "@/context/auth-context";
 import VisitTracker from "@/components/visit-tracker";
+import Go from "@/pages/go";
 import { BarChart3 } from "lucide-react";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
@@ -95,6 +96,7 @@ function AuthenticatedRouter() {
           <Route path="/" component={Landing} />
           <Route path="/login" component={Login} />
           <Route path="/register" component={Register} />
+          <Route path="/go" component={Go} />
           <Route path="/forgot-password" component={ForgotPassword} />
           <Route path="/reset-password" component={ResetPassword} />
           <Route path="/terms" component={Terms} />
