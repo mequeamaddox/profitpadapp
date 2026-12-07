@@ -15,3 +15,9 @@ This branch is NOT deployed (Railway deploys `main` only). Never merge it into m
 2. Preview: `python3 -I render.py /abs/path/x.html preview "[1,4,8]"` writes iprev_<t>.jpg into /home/claude/video/ (edit path in script if needed). Look at them.
 3. Render: `python3 -I render.py /abs/path/x.html full /abs/out.mp4 <seconds>` (30fps, H.264). Needs playwright + /usr/bin/google-chrome + ffmpeg.
 Keep text out of the bottom ~300px and right ~150px (TikTok UI). Videos are silent (Buffer can't add TikTok sounds).
+
+## Run log / lessons
+- Dec 6, 2026: Dec 1-5 posts got ~85-115 views each, avg watch 1.0-1.9s (best: miles-tax 1.88s, mistakes 1.64s; worst: lot 1.02s, static sale images ~1.0s).
+  Only the Nov 30 sale video broke out (4,211 views) and drove the only TikTok site visits (45 on Dec 1). Zero TikTok visits, signups or purchases Dec 2-6.
+  Change: cut videos to 11-13s with a new beat every ~1.3s, hooks that ask the viewer to guess/answer ("Guess what you keep 👇"). Batch source: templates/sources/build-dec6.py.
+  Compare these (ebay-25, stale-inventory, pov-20-flip, tax-checklist, fees-100) against the 15-16s Dec 1-5 batch next run.
