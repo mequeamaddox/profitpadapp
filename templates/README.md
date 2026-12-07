@@ -21,3 +21,7 @@ Keep text out of the bottom ~300px and right ~150px (TikTok UI). Videos are sile
   Only the Nov 30 sale video broke out (4,211 views) and drove the only TikTok site visits (45 on Dec 1). Zero TikTok visits, signups or purchases Dec 2-6.
   Change: cut videos to 11-13s with a new beat every ~1.3s, hooks that ask the viewer to guess/answer ("Guess what you keep 👇"). Batch source: templates/sources/build-dec6.py.
   Compare these (ebay-25, stale-inventory, pov-20-flip, tax-checklist, fees-100) against the 15-16s Dec 1-5 batch next run.
+- Dec 6, 2026 (from Mequea): "We need more content, not just sales videos." RULE from now on: most posts (about 2 of every 3) are pure value
+  content with NO product pitch: tips, how-tos, reseller glossary, thrift red flags, pricing with sold comps, shipping, photo tips, POV humor,
+  questions for the comments. End card = logo + "Follow for more flipping tips" + URL; captions end with "Follow for more", not "link in bio".
+  Only about 1 in 3 posts mentions ProfitPad features. Template: templates/sources/build-tips.py (lst() makes a numbered-tips video).
