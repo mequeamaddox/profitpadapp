@@ -26,6 +26,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { registerAdminRoutes } from "./admin";
+import { notifyPayment } from "./notify";
 import { extendPlan, isBillingPeriod, isPaidPlanId } from "@shared/plans";
 import { RECEIPT_SCANNING_ENABLED } from "@shared/features";
 import { z } from "zod";
@@ -1438,6 +1439,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           amount: result.amount,
           paypalOrderId: orderId,
           paypalCaptureId: result.captureId,
+        });
+        notifyPayment({
+          userId,
+          plan: result.plan,
+          period: result.period,
+          amount: result.amount,
+          captureId: result.captureId,
         });
 
         console.log(
