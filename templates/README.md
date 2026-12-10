@@ -25,3 +25,7 @@ Keep text out of the bottom ~300px and right ~150px (TikTok UI). Videos are sile
   content with NO product pitch: tips, how-tos, reseller glossary, thrift red flags, pricing with sold comps, shipping, photo tips, POV humor,
   questions for the comments. End card = logo + "Follow for more flipping tips" + URL; captions end with "Follow for more", not "link in bio".
   Only about 1 in 3 posts mentions ProfitPad features. Template: templates/sources/build-tips.py (lst() makes a numbered-tips video).
+- Dec 9, 2026: Dec 6-9 batch (11-13s) roughly doubled avg watch time. Best: ebay-25 "Guess what you keep" 3.6s (88 views),
+  math-posh-60 3.1s (113 views, 1 like), stale-inventory 2.2s, tip-photos 2.1s. Weakest: pov-taxes 1.75s. Views still ~20-115/post,
+  0 TikTok site visits Dec 3-9, 0 signups/purchases. RULE: the "guess what you keep" reseller-math card is the winning format; use it ~2x per run.
+  Batch: templates/sources/build-dec9.py (math-ebay-32, math-depop-30, math-etsy-50). Keep fee labels short ("eBay fee (~13%)") or rows wrap.
