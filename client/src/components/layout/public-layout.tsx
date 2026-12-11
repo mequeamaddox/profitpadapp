@@ -66,6 +66,7 @@ export function PublicFooter() {
               {item.label}
             </a>
           ))}
+          <a href="/fees" className={`block ${link}`}>Free fee calculators</a>
         </div>
         <div className={col}>
           <p className="font-semibold">Support</p>

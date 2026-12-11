@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupSession } from "./auth";
 import { startAutomations } from "./automations";
+import { registerFeePages } from "./feePages";
 
 const app = express();
 
@@ -10,6 +11,9 @@ setupSession(app);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+
+// Public, server-rendered fee calculators (SEO pages)
+registerFeePages(app);
 
 app.use((req, res, next) => {
   const start = Date.now();
