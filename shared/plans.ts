@@ -91,7 +91,7 @@ export function extendPlan(
 // Teammates an Enterprise owner can add (not counting the owner)
 export const ENTERPRISE_TEAM_SEATS = 5;
 
-// No free trial; every plan comes with a money-back guarantee instead.
+// Every paid plan comes with a money-back guarantee.
 export const MONEY_BACK_DAYS = 30;
 
 // Where customers reach us, including for money-back requests.
@@ -100,4 +100,43 @@ export const SUPPORT_EMAIL = "support@profitpadapp.com";
 /** Billing period to show first: the one on sale, if any. */
 export function defaultPeriod(now: Date = new Date()): BillingPeriod {
   return activePromo(now)?.period ?? "monthly";
+}
+
+/* ---------- free trial ----------
+ * New accounts get TRIAL_DAYS of full access (Professional limits), no card.
+ * They're stored as subscriptionTier "trial" with trialEndsAt set. A "trial"
+ * account with no trialEndsAt (older signups) has no trial and must pick a plan.
+ */
+export const TRIAL_DAYS = 7;
+export const TRIAL_TIER: PaidPlanId = "professional";
+
+export function newTrialEndsAt(now: Date = new Date()): Date {
+  return new Date(now.getTime() + TRIAL_DAYS * 86_400_000);
+}
+
+type TrialFields = { subscriptionTier?: string | null; trialEndsAt?: Date | string | null };
+
+/** True while a "trial" account's free trial hasn't ended. */
+export function isTrialActive(user: TrialFields | null | undefined, now: Date = new Date()): boolean {
+  if (!user || (user.subscriptionTier && user.subscriptionTier !== "trial")) return false;
+  if (!user.trialEndsAt) return false;
+  return new Date(user.trialEndsAt).getTime() > now.getTime();
+}
+
+/** True once a "trial" account's free trial has run out. */
+export function isTrialEnded(user: TrialFields | null | undefined, now: Date = new Date()): boolean {
+  if (!user || (user.subscriptionTier && user.subscriptionTier !== "trial")) return false;
+  return !!user.trialEndsAt && new Date(user.trialEndsAt).getTime() <= now.getTime();
+}
+
+/** Whole days left in the trial, rounded up (0 when it's over or there isn't one). */
+export function trialDaysLeft(user: TrialFields | null | undefined, now: Date = new Date()): number {
+  if (!isTrialActive(user, now)) return 0;
+  return Math.max(1, Math.ceil((new Date(user!.trialEndsAt!).getTime() - now.getTime()) / 86_400_000));
+}
+
+/** The tier whose limits apply right now: an active trial gets TRIAL_TIER. */
+export function effectiveTier(user: TrialFields | null | undefined, now: Date = new Date()): string {
+  if (isTrialActive(user, now)) return TRIAL_TIER;
+  return user?.subscriptionTier || "trial";
 }

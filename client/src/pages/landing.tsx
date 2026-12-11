@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { BarChart3, Package, DollarSign, Bell, Target, TrendingUp, CheckCircle2, Star, Upload, Calculator, LineChart } from "lucide-react";
 import { PLANS, PeriodToggle, PlanCard } from "@/components/billing/plans";
-import { ENTERPRISE_TEAM_SEATS, MONEY_BACK_DAYS, SUPPORT_EMAIL, activePromo, defaultPeriod, type BillingPeriod } from "@shared/plans";
+import { ENTERPRISE_TEAM_SEATS, MONEY_BACK_DAYS, SUPPORT_EMAIL, TRIAL_DAYS, activePromo, defaultPeriod, type BillingPeriod } from "@shared/plans";
 import { PublicHeader, PublicFooter } from "@/components/layout/public-layout";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
@@ -13,7 +13,7 @@ import LeadCapture from "@/components/lead-capture";
 const FAQS: { q: string; a: string }[] = [
   {
     q: "Is there a free trial?",
-    a: `No. Instead, every plan has a ${MONEY_BACK_DAYS}-day money-back guarantee: if ProfitPad isn't right for you, email ${SUPPORT_EMAIL} within ${MONEY_BACK_DAYS} days of your first payment for a full refund.`,
+    a: `Yes. Try ProfitPad free for ${TRIAL_DAYS} days with full access. No card needed. After that, pick a plan to keep adding sales and items, and every paid plan has a ${MONEY_BACK_DAYS}-day money-back guarantee: email ${SUPPORT_EMAIL} within ${MONEY_BACK_DAYS} days of your first payment for a full refund.`,
   },
   {
     q: "How do I pay? Do I need a PayPal account?",
@@ -87,9 +87,9 @@ export default function Landing() {
             onClick={() => window.location.href = "/register"}
             data-testid="button-get-started-hero"
           >
-            Start Tracking Your Profit →
+            Try It Free for {TRIAL_DAYS} Days →
           </Button>
-          <p className="text-sm text-slate-500 mt-4">Plans from $9.99/mo • {MONEY_BACK_DAYS}-day money-back guarantee • Pay with PayPal or card</p>
+          <p className="text-sm text-slate-500 mt-4">No card needed • Then plans from $9.99/mo • {MONEY_BACK_DAYS}-day money-back guarantee</p>
         </div>
 
         {/* Why resellers use ProfitPad */}
@@ -290,6 +290,8 @@ export default function Landing() {
           <p className="text-center text-slate-600 mt-8">
             Pay with PayPal or a debit/credit card. Auto-renew or pay once, your choice, and cancel any time in one click. Every plan is backed by a{" "}
             <a href="/refund-policy" className="font-medium text-primary hover:underline">{MONEY_BACK_DAYS}-day money-back guarantee</a>.
+            {" "}Not sure yet?{" "}
+            <a href="/register" className="font-medium text-primary hover:underline">Try it free for {TRIAL_DAYS} days</a>, no card needed.
           </p>
         </div>
 
@@ -334,9 +336,9 @@ export default function Landing() {
             onClick={() => window.location.href = "/register"}
             data-testid="button-get-started-footer"
           >
-            Start Tracking Your Profit →
+            Try It Free for {TRIAL_DAYS} Days →
           </Button>
-          <p className="text-sm mt-4 opacity-75">{MONEY_BACK_DAYS}-day money-back guarantee • Set up in under a minute</p>
+          <p className="text-sm mt-4 opacity-75">No card needed • Set up in under a minute</p>
         </div>
       </main>
 

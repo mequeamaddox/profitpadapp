@@ -4,7 +4,7 @@ import { PublicFooter } from "@/components/layout/public-layout";
 import { BrandMark } from "@/components/layout/nav-panel";
 import PromoBanner from "@/components/promo-banner";
 import LeadCapture from "@/components/lead-capture";
-import { MONEY_BACK_DAYS, PAID_PLAN_PRICES, activePromo } from "@shared/plans";
+import { MONEY_BACK_DAYS, PAID_PLAN_PRICES, TRIAL_DAYS, activePromo } from "@shared/plans";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 
 /*
@@ -23,7 +23,9 @@ export default function Go() {
   const promo = activePromo();
   const startPrice = promo ? promo.prices.starter : PAID_PLAN_PRICES.starter.monthly;
   const priceLabel = promo ? `$${Number(startPrice).toFixed(0)}/year` : `$${startPrice}/month`;
-  const signup = `/register?plan=starter&period=${promo ? "yearly" : "monthly"}`;
+  // Main buttons start the free trial; the sale banner goes straight to the sale price
+  const signup = "/register";
+  const buy = `/register?plan=starter&period=${promo ? "yearly" : "monthly"}`;
   const [showSticky, setShowSticky] = useState(false);
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export default function Go() {
 
   return (
     <div className="min-h-screen bg-background">
-      <PromoBanner onClick={() => (window.location.href = signup)} />
+      <PromoBanner onClick={() => (window.location.href = buy)} />
 
       <header className="mx-auto flex max-w-xl items-center justify-between px-5 pt-5">
         <a href="/" className="flex items-center gap-2.5 font-extrabold tracking-tight">
@@ -61,10 +63,10 @@ export default function Go() {
 
           <div className="mt-6 flex flex-col items-center gap-2">
             <Button asChild size="lg" className="h-14 w-full max-w-sm text-lg font-bold">
-              <a href={signup}>Start for {priceLabel}</a>
+              <a href={signup}>Try it free for {TRIAL_DAYS} days</a>
             </Button>
             <p className="flex items-center gap-1.5 text-sm text-slate-600">
-              <ShieldCheck className="h-4 w-4 text-primary" /> {MONEY_BACK_DAYS}-day money-back guarantee
+              <ShieldCheck className="h-4 w-4 text-primary" /> No card needed · then {priceLabel}
               {promo ? ` · ${promo.percentOff}% off ends soon` : ""}
             </p>
           </div>
@@ -109,10 +111,10 @@ export default function Go() {
             ))}
           </ul>
           <Button asChild size="lg" className="mt-6 h-14 w-full text-lg font-bold">
-            <a href={signup}>Start for {priceLabel}</a>
+            <a href={signup}>Try it free for {TRIAL_DAYS} days</a>
           </Button>
           <p className="mt-3 text-center text-sm text-slate-600">
-            Works on your phone and computer. Pay with PayPal or card.{" "}
+            Free for {TRIAL_DAYS} days, no card needed. Then {priceLabel} with a {MONEY_BACK_DAYS}-day money-back guarantee.{" "}
             <a href="/#pricing" className="font-medium text-primary underline">
               See all plans
             </a>
@@ -127,7 +129,7 @@ export default function Go() {
         }`}
       >
         <Button asChild className="h-12 w-full text-base font-bold">
-          <a href={signup}>Start for {priceLabel}</a>
+          <a href={signup}>Try it free for {TRIAL_DAYS} days</a>
         </Button>
       </div>
 

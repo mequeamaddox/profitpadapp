@@ -33,8 +33,9 @@ export default function Billing() {
 
   const tier = user.subscriptionTier || "trial";
   const isAdmin = user.isAdmin;
-  // "trial" means no plan yet (there's no free trial)
+  // "trial" means no paid plan yet (maybe on the free trial)
   const noPlan = tier === "trial";
+  const onTrial = noPlan && !!user.trialActive;
   const planEnd = user.planExpiresAt ? new Date(user.planExpiresAt) : null;
   const planExpired = !noPlan && !!planEnd && planEnd.getTime() < Date.now();
   const isTeammate = user.teamRole === "member";
@@ -58,7 +59,7 @@ export default function Billing() {
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Current plan</p>
-                    <p className="mt-0.5 text-xl font-bold">{isAdmin ? "Admin · full access" : PLAN_NAMES[tier] ?? tier}</p>
+                    <p className="mt-0.5 text-xl font-bold">{isAdmin ? "Admin · full access" : onTrial ? "Free trial" : PLAN_NAMES[tier] ?? tier}</p>
                     <p className="mt-0.5 text-sm text-muted-foreground">
                       {renewOn && !isTeammate && !planExpired
                         ? `Active${planEnd ? ` through ${fmtDate(planEnd)}` : ""}, renewing automatically.`
@@ -66,8 +67,12 @@ export default function Billing() {
                         ? `You're on ${user.teamOwnerName ?? "your owner"}'s team. They manage the plan and billing.`
                         : isAdmin
                         ? "Admin accounts have every feature with no limits."
-                        : noPlan
-                          ? "Pick a plan below to start adding items and sales."
+                        : onTrial
+                          ? `${user.trialDaysLeft ?? 0} ${user.trialDaysLeft === 1 ? "day" : "days"} left with full access. Pick a plan below to keep going after it ends.`
+                          : noPlan
+                          ? user.trialEnded
+                            ? "Your free trial has ended. Pick a plan below to keep adding items and sales."
+                            : "Pick a plan below to start adding items and sales."
                           : planExpired
                                 ? `Your plan ended ${fmtDate(planEnd!)}. Renew to keep adding items and sales.`
                                 : planEnd

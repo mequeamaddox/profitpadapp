@@ -174,7 +174,7 @@ export default function Help() {
     },
     {
       question: "Is there a free trial?",
-      answer: `Instead of a free trial, every plan comes with a 30-day money-back guarantee. If ProfitPad isn't right for you, email ${SUPPORT_EMAIL} within 30 days of your first payment and we'll refund you in full.`
+      answer: `Yes. New accounts get 7 days of full access free, no card needed. After that, pick a plan to keep adding sales and items. Every paid plan also comes with a 30-day money-back guarantee: email ${SUPPORT_EMAIL} within 30 days of your first payment and we'll refund you in full.`
     },
     {
       question: "How do I track expenses for tax purposes?",

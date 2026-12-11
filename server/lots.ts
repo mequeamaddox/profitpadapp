@@ -4,6 +4,7 @@ import { db } from "./db";
 import { storage } from "./storage";
 import { inventoryItems, pallets, salesRecords, type InventoryItem, type Pallet } from "@shared/schema";
 import { getSubscriptionLimits } from "./subscriptionLimits";
+import { effectiveTier } from "@shared/plans";
 
 /*
  * Lots: a bin, pallet, bundle or "fill a bag" buy that cost one price for
@@ -267,7 +268,7 @@ export function registerLotRoutes(app: Express, requireAuth: RequestHandler, che
       // Same item limit as adding items one by one
       const user = await storage.getUser(userId);
       if (!user?.isAdmin) {
-        const limit = getSubscriptionLimits(user?.subscriptionTier || "trial").inventoryLimit;
+        const limit = getSubscriptionLimits(effectiveTier(user)).inventoryLimit;
         if (typeof limit === "number" && limit >= 0) {
           const current = (await storage.getInventoryByUserId(userId)).length;
           if (current + clean.length > limit) {

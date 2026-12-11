@@ -8,6 +8,9 @@ type AuthUser = {
   lastName?: string | null;
   subscriptionTier?: string | null;
   trialEndsAt?: string | null;
+  trialActive?: boolean;
+  trialEnded?: boolean;
+  trialDaysLeft?: number;
   isAdmin?: boolean | null;
   planExpiresAt?: string | null;
   teamRole?: "owner" | "member" | null;

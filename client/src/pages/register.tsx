@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { nextPath } from "@/lib/utils";
 import { PLANS } from "@/components/billing/plans";
-import { MONEY_BACK_DAYS, chargePrice, defaultPeriod, isBillingPeriod, isPaidPlanId } from "@shared/plans";
+import { MONEY_BACK_DAYS, TRIAL_DAYS, chargePrice, defaultPeriod, isBillingPeriod, isPaidPlanId } from "@shared/plans";
 
 export default function Register() {
   const { register } = useAuthContext();
@@ -54,7 +54,7 @@ export default function Register() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="Start tracking your profit in under a minute."
+      subtitle={chosenPlan ? "Start tracking your profit in under a minute." : `Try it free for ${TRIAL_DAYS} days. No card needed.`}
       footer={
         <>
           Already have an account?{" "}
@@ -140,11 +140,14 @@ export default function Register() {
 
         <Button type="submit" className="h-11 w-full text-base" disabled={loading}>
           {loading && <Loader2 className="animate-spin" />}
-          {loading ? "Creating account..." : chosenPlan ? "Create account & continue" : "Create account"}
+          {loading ? "Creating account..." : chosenPlan ? "Create account & continue" : "Start my free trial"}
         </Button>
 
         <p className="text-center text-xs text-muted-foreground">
-          Covered by our {MONEY_BACK_DAYS}-day money-back guarantee. By creating an account you agree to our{" "}
+          {chosenPlan
+            ? `Covered by our ${MONEY_BACK_DAYS}-day money-back guarantee. `
+            : `Free for ${TRIAL_DAYS} days, then pick a plan if you want to keep going. `}
+          By creating an account you agree to our{" "}
           <a href="/terms" className="underline hover:text-foreground">Terms</a> and{" "}
           <a href="/privacy" className="underline hover:text-foreground">Privacy Policy</a>.
         </p>

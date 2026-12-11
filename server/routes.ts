@@ -15,6 +15,7 @@ import { registerSubscriptionRoutes } from "./subscriptions";
 import { registerTrafficRoutes } from "./traffic";
 import { checkSubscriptionLimit } from "./subscriptionMiddleware";
 import { getSubscriptionLimits } from "./subscriptionLimits";
+import { effectiveTier, isTrialActive, trialDaysLeft } from "@shared/plans";
 import {
   insertInventoryItemSchema,
   insertSalesRecordSchema,
@@ -978,7 +979,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
-      const tier = userData.subscriptionTier || "trial";
+      const tier = effectiveTier(userData);
       const limits = getSubscriptionLimits(tier);
 
       const inventory = await storage.getInventoryByUserId(userId);
@@ -995,6 +996,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         isAdmin: userData.isAdmin || false,
         planExpiresAt: userData.planExpiresAt,
+        trialActive: isTrialActive(userData),
+        trialEndsAt: userData.trialEndsAt,
+        trialDaysLeft: trialDaysLeft(userData),
       });
     } catch (error) {
       console.error("Error fetching subscription usage:", error);

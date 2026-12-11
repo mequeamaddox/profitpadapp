@@ -1,4 +1,5 @@
 import { storage } from "./storage";
+import { effectiveTier } from "@shared/plans";
 import { getSubscriptionLimits, canPerformAction } from "./subscriptionLimits";
 
 export function checkSubscriptionLimit(
@@ -17,7 +18,7 @@ export function checkSubscriptionLimit(
         return next();
       }
 
-      const tier = userData.subscriptionTier || 'trial';
+      const tier = effectiveTier(userData);
       
       let currentCount = 0;
       switch (limitType) {

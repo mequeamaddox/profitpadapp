@@ -63,12 +63,13 @@ function AuthenticatedRouter() {
   const [, setLocation] = useLocation();
 
   const isAuthenticated = !!user;
-  // No free trial: everyone picks a paid plan first. Admins and teammates
-  // (who use their owner's plan) skip this.
+  // Accounts with no plan pick one first, unless their free trial is still
+  // running. Admins and teammates (who use their owner's plan) skip this.
   const needsOnboarding =
     !!user &&
     !user.isAdmin &&
     user.teamRole !== "member" &&
+    !user.trialActive &&
     (!user.subscriptionTier || user.subscriptionTier === "trial");
 
 

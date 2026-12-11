@@ -3,7 +3,7 @@ import type { Express, RequestHandler } from "express";
 import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "./db";
 import { emailLog, emailSuppressions, leads, payments, subscriptions, users, type User } from "@shared/schema";
-import { MONEY_BACK_DAYS, PAID_PLAN_PRICES, PROMO, activePromo, SUPPORT_EMAIL } from "@shared/plans";
+import { MONEY_BACK_DAYS, PAID_PLAN_PRICES, PROMO, activePromo, SUPPORT_EMAIL, TRIAL_DAYS } from "@shared/plans";
 import { feeRule } from "@shared/fees";
 import { appUrl, emailEnabled, escapeHtml, sendEmail } from "./email";
 
@@ -294,6 +294,54 @@ function nopayStep(step: string, user: User, now: Date): Mail | null {
   return null;
 }
 
+function trialStep(step: "welcome" | "ends1d" | "ended", user: User): Mail | null {
+  const app = appUrl();
+  const pick = { label: "Pick your plan", url: `${app}/billing?utm_source=email&utm_campaign=trial_${step}` };
+  switch (step) {
+    case "welcome":
+      return {
+        subject: `Your ${TRIAL_DAYS}-day free trial is on`,
+        preheader: "Three quick things to try first.",
+        html:
+          h1("Your free trial has started") +
+          p(hi(user.firstName)) +
+          p(`You have ${TRIAL_DAYS} days of full access, no card needed. Three things worth trying first:`) +
+          `<ul style="margin:6px 0;padding-left:20px">
+            <li style="margin:6px 0"><b>Log one sale</b> and watch the marketplace fee fill in for you</li>
+            <li style="margin:6px 0"><b>Import your eBay or Amazon sales</b> from their reports</li>
+            <li style="margin:6px 0"><b>Add a sourcing drive</b> to the mileage log and see the deduction add up</li>
+          </ul>`,
+        text: `${hi(user.firstName)}\n\nYou have ${TRIAL_DAYS} days of full access, no card needed. Try logging one sale (the fee fills in for you), importing your eBay or Amazon sales, and adding a sourcing drive to the mileage log.`,
+        cta: { label: "Open ProfitPad", url: `${app}/?utm_source=email&utm_campaign=trial_welcome` },
+      };
+    case "ends1d":
+      return {
+        subject: "Your free trial ends tomorrow",
+        preheader: "Pick a plan to keep adding sales and items.",
+        html:
+          h1("One day left") +
+          p(hi(user.firstName)) +
+          p("Your ProfitPad free trial ends tomorrow. Everything you've added stays put; pick a plan to keep adding sales, items and expenses.") +
+          p(`Plans start at $${PAID_PLAN_PRICES.starter.monthly}/month, with a ${MONEY_BACK_DAYS}-day money-back guarantee.`),
+        text: `${hi(user.firstName)}\n\nYour ProfitPad free trial ends tomorrow. Everything you've added stays put; pick a plan to keep adding sales, items and expenses.\n\nPlans start at $${PAID_PLAN_PRICES.starter.monthly}/month, with a ${MONEY_BACK_DAYS}-day money-back guarantee.`,
+        cta: pick,
+      };
+    case "ended":
+      return {
+        subject: "Your free trial has ended",
+        preheader: "Your data is saved. Pick a plan to pick up where you left off.",
+        html:
+          h1("Your trial is over, your data isn't") +
+          p(hi(user.firstName)) +
+          p("Your free trial has ended. Everything you added is saved. Pick a plan and you're right back where you left off.") +
+          p(`Every plan comes with a ${MONEY_BACK_DAYS}-day money-back guarantee.`),
+        text: `${hi(user.firstName)}\n\nYour free trial has ended. Everything you added is saved. Pick a plan and you're right back where you left off.\n\nEvery plan comes with a ${MONEY_BACK_DAYS}-day money-back guarantee.`,
+        cta: pick,
+      };
+  }
+  return null;
+}
+
 function saleEndingMail(user: User, now: Date): Mail | null {
   const promo = promoLine(now);
   if (!promo) return null;
@@ -476,6 +524,19 @@ export async function runFunnels(now = new Date()) {
     if (!budget()) break;
     if (isPaid(u) || u.isAdmin || !u.createdAt || new Date(u.createdAt) < FUNNEL_START || stop.has(lower(u.email!))) continue;
     const age = now.getTime() - new Date(u.createdAt).getTime();
+    // Free-trial accounts get the trial sequence instead of the pick-a-plan one
+    if (u.trialEndsAt) {
+      const left = new Date(u.trialEndsAt).getTime() - now.getTime();
+      const tdone = await sentSteps(u.email!, "trial");
+      const step =
+        left <= 0 && left > -3 * D ? "ended" : left > 0 && left <= 1.25 * D ? "ends1d" : left > 1.25 * D && age >= H ? "welcome" : null;
+      const order = ["welcome", "ends1d", "ended"];
+      const later = step ? order.slice(order.indexOf(step) + 1).some((s) => tdone.has(s)) : true;
+      if (step && !tdone.has(step) && !later) {
+        if (await sendOnce(u.email!, "trial", step, trialStep(step, u))) sent++;
+      }
+      continue;
+    }
     const done = await sentSteps(u.email!, "nopay");
     // The most recent step that's due and not yet sent; earlier missed ones are skipped
     const due = (["7d", "3d", "1d", "1h"] as const).find(

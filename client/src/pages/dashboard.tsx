@@ -10,6 +10,7 @@ import InventoryValue from "@/components/dashboard/inventory-value";
 import InventoryCapital from "@/components/dashboard/inventory-capital";
 import GettingStarted from "@/components/dashboard/getting-started";
 import PWAInstallPrompt from "@/components/pwa-install-prompt";
+import TrialBanner from "@/components/trial-banner";
 
 export default function Dashboard() {
   const { user, isLoading } = useAuthContext();
@@ -40,6 +41,7 @@ export default function Dashboard() {
         />
         <div className="flex-1 overflow-y-auto px-4 pb-32 pt-5 md:px-8 md:pt-6">
           <div className="mx-auto max-w-7xl">
+            <TrialBanner />
             <GettingStarted />
             <MetricsGrid />
 

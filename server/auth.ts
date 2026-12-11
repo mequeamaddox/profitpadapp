@@ -5,6 +5,7 @@ import type { Express, RequestHandler } from "express";
 import { pool } from "./db";
 import { storage } from "./storage";
 import { resolveAccount } from "./team";
+import { newTrialEndsAt, isTrialActive, isTrialEnded, trialDaysLeft } from "@shared/plans";
 
 const PgSession = connectPg(session);
 
@@ -115,6 +116,7 @@ export async function registerHandler(req: any, res: any) {
       firstName: firstName || null,
       lastName: lastName || null,
       subscriptionTier: "trial",
+      trialEndsAt: newTrialEndsAt(),
     });
 
     req.session.userId = user.id;
@@ -211,9 +213,16 @@ export async function currentUserHandler(req: any, res: any) {
         }
       : {};
 
+    // Free-trial status for whichever account's plan applies
+    const planUser = account.owner ?? account.user;
+    const now = new Date();
+
     return res.json({
       ...sanitizeUser(account.user),
       ...plan,
+      trialActive: isTrialActive(planUser, now),
+      trialEnded: isTrialEnded(planUser, now),
+      trialDaysLeft: trialDaysLeft(planUser, now),
       teamRole: account.teamRole,
       teamOwnerName: account.owner
         ? [account.owner.firstName, account.owner.lastName].filter(Boolean).join(" ") ||

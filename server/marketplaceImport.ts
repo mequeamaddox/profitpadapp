@@ -5,6 +5,7 @@ import { db } from "./db";
 import { storage } from "./storage";
 import { inventoryItems, salesRecords } from "@shared/schema";
 import { getSubscriptionLimits } from "./subscriptionLimits";
+import { effectiveTier } from "@shared/plans";
 
 /* ---------- CSV ---------- */
 
@@ -334,7 +335,7 @@ export function registerMarketplaceImportRoutes(
       // Plan limits (Starter caps sales)
       const user = await storage.getUser(userId);
       if (user && !user.isAdmin) {
-        const limit = getSubscriptionLimits(user.subscriptionTier || "trial").salesLimit;
+        const limit = getSubscriptionLimits(effectiveTier(user)).salesLimit;
         if (limit !== -1) {
           const current = (await storage.getSalesByUserId(userId)).length;
           if (current + fresh.length > limit) {

@@ -70,11 +70,11 @@ export default function Onboarding() {
       <main className="mx-auto max-w-6xl px-5 py-10 md:px-8 md:py-14">
         <div className="mx-auto mb-10 max-w-2xl text-center">
           <p className="mb-3 inline-flex rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent-foreground">
-            Last step
+            {user.trialEnded ? "Your free trial has ended" : "Last step"}
           </p>
           <h1 className="text-3xl font-extrabold tracking-tight md:text-5xl">Choose your plan</h1>
           <p className="mt-3 text-lg text-muted-foreground">
-            Pick the plan that fits your business. Every plan comes with a {MONEY_BACK_DAYS}-day money-back
+            {user.trialEnded ? "Everything you added is saved. " : ""}Pick the plan that fits your business. Every plan comes with a {MONEY_BACK_DAYS}-day money-back
             guarantee.
           </p>
           {picked.plan ? (

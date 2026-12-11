@@ -32,7 +32,12 @@ interface NavItem {
   show?: (user: NavUser | undefined) => boolean;
 }
 
-type NavUser = User & { teamRole?: "owner" | "member" | null; teamOwnerName?: string | null };
+type NavUser = User & {
+  teamRole?: "owner" | "member" | null;
+  teamOwnerName?: string | null;
+  trialActive?: boolean;
+  trialDaysLeft?: number;
+};
 
 const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
   {
@@ -117,8 +122,12 @@ export default function NavPanel({ onNavigate }: { onNavigate?: () => void }) {
   };
 
   const tier = user?.subscriptionTier || "trial";
+  const onTrial = !!user?.trialActive && !user?.isAdmin && user?.teamRole !== "member";
+  const trialDays = user?.trialDaysLeft ?? 0;
   const planLabel = user?.isAdmin
     ? "Admin"
+    : onTrial
+      ? "Free trial"
     : user?.teamRole === "member"
       ? `Team · ${user.teamOwnerName ?? "Enterprise"}`
       : PLAN_LABELS[tier] ?? "No plan yet";
@@ -185,12 +194,14 @@ export default function NavPanel({ onNavigate }: { onNavigate?: () => void }) {
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                {planLabel} plan
+                {onTrial ? planLabel : `${planLabel} plan`}
               </span>
               <ArrowUpRight className="h-4 w-4 text-emerald-300 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </div>
             <p className="mt-1 text-sm font-medium text-white">
-              {tier === "professional"
+              {onTrial
+                ? `${trialDays} ${trialDays === 1 ? "day" : "days"} left · Choose a plan`
+                : tier === "professional"
                 ? "Bring your team with Enterprise"
                 : tier === "starter"
                   ? "Go unlimited with Professional"
