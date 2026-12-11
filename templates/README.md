@@ -29,3 +29,6 @@ Keep text out of the bottom ~300px and right ~150px (TikTok UI). Videos are sile
   math-posh-60 3.1s (113 views, 1 like), stale-inventory 2.2s, tip-photos 2.1s. Weakest: pov-taxes 1.75s. Views still ~20-115/post,
   0 TikTok site visits Dec 3-9, 0 signups/purchases. RULE: the "guess what you keep" reseller-math card is the winning format; use it ~2x per run.
   Batch: templates/sources/build-dec9.py (math-ebay-32, math-depop-30, math-etsy-50). Keep fee labels short ("eBay fee (~13%)") or rows wrap.
+- Dec 11, 2026: views dropped to ~25-30/post at 1 post/day. Mequea asked for growth: cadence going to 2-3 posts/day (12pm, 7pm, 9pm ET).
+  Extra batch: templates/sources/build-dec11.py (math-mercari-45, math-posh-12, miles-spotlight, tip-titles).
+  Buffer upload_asset fails with a permissions error; attach video in create_post as {"video":{"id":null,"url":<raw github url>,"metadata":{"thumbnailOffset":0}}}.
