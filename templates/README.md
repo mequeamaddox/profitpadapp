@@ -32,3 +32,8 @@ Keep text out of the bottom ~300px and right ~150px (TikTok UI). Videos are sile
 - Dec 11, 2026: views dropped to ~25-30/post at 1 post/day. Mequea asked for growth: cadence going to 2-3 posts/day (12pm, 7pm, 9pm ET).
   Extra batch: templates/sources/build-dec11.py (math-mercari-45, math-posh-12, miles-spotlight, tip-titles).
   Buffer upload_asset fails with a permissions error; attach video in create_post as {"video":{"id":null,"url":<raw github url>,"metadata":{"thumbnailOffset":0}}}.
+- Dec 13, 2026: Dec 10-13 posts (2-3/day) all stuck at ~6-33 views; best watch: tip-redflags 4.6s (6 views), math-posh-12 2.9s, math-mercari-45 2.6s.
+  Higher cadence did NOT raise reach; views/post fell from ~90-115 (Dec 5-8) to ~30. Last 4 days: 0 TikTok site visits, 0 signups, 0 purchases.
+  Change: back to 2/day (12pm + 7pm ET) Mon-Wed, more "guess" math + a fee comparison + Lots & Bundles in the math format + tax-year-end checklist.
+  Batch: templates/sources/build-dec13.py (math-ebay-18, cmp-80, math-stockx-150, lot-bin-60, tip-money, tax-dec31).
+  Note: the 📅 emoji renders as "July 17" in Chrome; use ✅ instead.
