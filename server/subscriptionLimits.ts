@@ -13,17 +13,19 @@ export interface SubscriptionLimits {
 }
 
 export const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
+  // Free trial: the full Professional feature set for TRIAL_DAYS. Once the
+  // trial ends, checkTrialExpired blocks adding data until they pick a plan.
   trial: {
-    inventoryLimit: 50, // limited during trial
-    salesLimit: 50, // limited during trial
-    remindersLimit: 20,
-    csvImport: false,
-    advancedAnalytics: false,
+    inventoryLimit: -1,
+    salesLimit: -1,
+    remindersLimit: -1,
+    csvImport: true,
+    advancedAnalytics: true,
     multiPlatform: true,
     teamAccess: false,
-    customReporting: false,
+    customReporting: true,
     apiAccess: false,
-    prioritySupport: false,
+    prioritySupport: true,
   },
   starter: {
     inventoryLimit: 250,

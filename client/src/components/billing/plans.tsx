@@ -62,7 +62,7 @@ export const PLANS: Plan[] = [
 ];
 
 export const PLAN_NAMES: Record<string, string> = {
-  trial: "No plan yet",
+  trial: "No plan yet", // no paid plan; the free trial is shown separately
   starter: "Starter",
   professional: "Professional",
   enterprise: "Enterprise",

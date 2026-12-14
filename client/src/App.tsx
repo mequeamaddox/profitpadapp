@@ -1,3 +1,4 @@
+import { hasNoPlan, trialActive } from "@shared/plans";
 import { Switch, Route, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -63,13 +64,15 @@ function AuthenticatedRouter() {
   const [, setLocation] = useLocation();
 
   const isAuthenticated = !!user;
-  // No free trial: everyone picks a paid plan first. Admins and teammates
-  // (who use their owner's plan) skip this.
+  // New accounts start on a free trial. Once it's over (or for an account
+  // that never had one), they pick a paid plan. Admins and teammates (who use
+  // their owner's plan) skip this.
   const needsOnboarding =
     !!user &&
     !user.isAdmin &&
     user.teamRole !== "member" &&
-    (!user.subscriptionTier || user.subscriptionTier === "trial");
+    hasNoPlan(user) &&
+    !trialActive(user);
 
 
   if (isLoading) {

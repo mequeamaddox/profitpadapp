@@ -5,6 +5,27 @@ import type { Express, RequestHandler } from "express";
 import { pool } from "./db";
 import { storage } from "./storage";
 import { resolveAccount } from "./team";
+import { db } from "./db";
+import { payments, users } from "@shared/schema";
+import { eq } from "drizzle-orm";
+import { hasNoPlan, newTrialEnd } from "@shared/plans";
+
+/**
+ * Accounts made before the free trial existed never got one. Start it the
+ * first time they come back, unless they've ever paid (a refunded customer
+ * doesn't get a new trial). Teammates and admins never need one.
+ */
+async function startLegacyTrial(user: any) {
+  if (!user || user.isAdmin || user.teamOwnerId || user.trialEndsAt || !hasNoPlan(user)) return user;
+  const [paid] = await db.select({ id: payments.id }).from(payments).where(eq(payments.userId, user.id)).limit(1);
+  if (paid) return user;
+  const [updated] = await db
+    .update(users)
+    .set({ trialEndsAt: newTrialEnd(), updatedAt: new Date() })
+    .where(eq(users.id, user.id))
+    .returning();
+  return updated ?? user;
+}
 
 const PgSession = connectPg(session);
 
@@ -115,6 +136,7 @@ export async function registerHandler(req: any, res: any) {
       firstName: firstName || null,
       lastName: lastName || null,
       subscriptionTier: "trial",
+      trialEndsAt: newTrialEnd(),
     });
 
     req.session.userId = user.id;
@@ -201,6 +223,7 @@ export async function currentUserHandler(req: any, res: any) {
     if (!account) {
       return res.status(401).json({ message: "Unauthorized" });
     }
+    if (!account.owner) account.user = await startLegacyTrial(account.user);
 
     // Teammates see the owner's plan, since that's what applies to them
     const plan = account.owner

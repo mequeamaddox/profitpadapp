@@ -91,8 +91,37 @@ export function extendPlan(
 // Teammates an Enterprise owner can add (not counting the owner)
 export const ENTERPRISE_TEAM_SEATS = 5;
 
-// No free trial; every plan comes with a money-back guarantee instead.
+// New accounts get a free trial with full access and no card. Paying after
+// that is still covered by the money-back guarantee.
+export const TRIAL_DAYS = 7;
 export const MONEY_BACK_DAYS = 30;
+
+type TrialFields = { subscriptionTier?: string | null; trialEndsAt?: Date | string | null };
+
+/** No paid plan yet: tier "trial" (or unset) means "hasn't paid". */
+export function hasNoPlan(u: TrialFields): boolean {
+  return !u.subscriptionTier || u.subscriptionTier === "trial";
+}
+
+/** A free trial that's still running. */
+export function trialActive(u: TrialFields, now: Date = new Date()): boolean {
+  return hasNoPlan(u) && !!u.trialEndsAt && new Date(u.trialEndsAt).getTime() > now.getTime();
+}
+
+/** Whole days left in the trial, counting a partial day as one (0 once it's over). */
+export function trialDaysLeft(u: TrialFields, now: Date = new Date()): number {
+  if (!trialActive(u, now)) return 0;
+  return Math.ceil((new Date(u.trialEndsAt!).getTime() - now.getTime()) / 86_400_000);
+}
+
+/** A trial that has run out (they had one, and haven't paid). */
+export function trialEnded(u: TrialFields, now: Date = new Date()): boolean {
+  return hasNoPlan(u) && !!u.trialEndsAt && new Date(u.trialEndsAt).getTime() <= now.getTime();
+}
+
+export function newTrialEnd(now: Date = new Date()): Date {
+  return new Date(now.getTime() + TRIAL_DAYS * 86_400_000);
+}
 
 // Where customers reach us, including for money-back requests.
 export const SUPPORT_EMAIL = "support@profitpadapp.com";

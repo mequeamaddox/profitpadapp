@@ -1,3 +1,4 @@
+import { trialActive, trialDaysLeft } from "@shared/plans";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
@@ -121,7 +122,9 @@ export default function NavPanel({ onNavigate }: { onNavigate?: () => void }) {
     ? "Admin"
     : user?.teamRole === "member"
       ? `Team · ${user.teamOwnerName ?? "Enterprise"}`
-      : PLAN_LABELS[tier] ?? "No plan yet";
+      : trialActive(user ?? {})
+        ? `Free trial · ${trialDaysLeft(user!)}d left`
+        : PLAN_LABELS[tier] ?? "No plan yet";
   const initials =
     [user?.firstName?.[0], user?.lastName?.[0]].filter(Boolean).join("").toUpperCase() ||
     user?.email?.[0]?.toUpperCase() ||

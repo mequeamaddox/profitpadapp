@@ -9,7 +9,7 @@ import { BrandMark } from "@/components/layout/nav-panel";
 import PromoBanner from "@/components/promo-banner";
 import { AutoRenewChoice } from "@/components/billing/auto-renew";
 import { PLANS, PeriodToggle, PlanCard } from "@/components/billing/plans";
-import { MONEY_BACK_DAYS, SUPPORT_EMAIL, chargePrice, defaultPeriod, isBillingPeriod, isPaidPlanId, type BillingPeriod, type PaidPlanId } from "@shared/plans";
+import { MONEY_BACK_DAYS, SUPPORT_EMAIL, TRIAL_DAYS, trialActive, trialDaysLeft, trialEnded, chargePrice, defaultPeriod, isBillingPeriod, isPaidPlanId, type BillingPeriod, type PaidPlanId } from "@shared/plans";
 
 export default function Onboarding() {
   const [, setLocation] = useLocation();
@@ -52,6 +52,9 @@ export default function Onboarding() {
     );
   }
 
+  const onTrial = trialActive(user);
+  const trialOver = trialEnded(user);
+
   return (
     <div className="min-h-screen bg-background">
       <PromoBanner />
@@ -70,13 +73,26 @@ export default function Onboarding() {
       <main className="mx-auto max-w-6xl px-5 py-10 md:px-8 md:py-14">
         <div className="mx-auto mb-10 max-w-2xl text-center">
           <p className="mb-3 inline-flex rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent-foreground">
-            Last step
+            {onTrial
+              ? `Free trial · ${trialDaysLeft(user)} ${trialDaysLeft(user) === 1 ? "day" : "days"} left`
+              : trialOver
+                ? "Your free trial has ended"
+                : "Last step"}
           </p>
           <h1 className="text-3xl font-extrabold tracking-tight md:text-5xl">Choose your plan</h1>
           <p className="mt-3 text-lg text-muted-foreground">
-            Pick the plan that fits your business. Every plan comes with a {MONEY_BACK_DAYS}-day money-back
-            guarantee.
+            {trialOver
+              ? "Everything you added during your trial is saved. Pick a plan to pick up right where you left off."
+              : "Pick the plan that fits your business."}{" "}
+            Every plan comes with a {MONEY_BACK_DAYS}-day money-back guarantee.
           </p>
+          {onTrial && (
+            <p className="mt-3 text-sm">
+              <a href="/" className="font-semibold text-primary hover:underline">
+                Not ready to pay? Keep using your {TRIAL_DAYS}-day free trial →
+              </a>
+            </p>
+          )}
           {picked.plan ? (
             <div className="mx-auto mt-7 max-w-md rounded-2xl border border-primary/30 bg-card p-5 shadow-card">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">You picked</p>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { SUPPORT_EMAIL } from "@shared/plans";
+import { MONEY_BACK_DAYS, SUPPORT_EMAIL, TRIAL_DAYS } from "@shared/plans";
 import { useLocation } from "wouter";
 import { useAuthContext } from "@/context/auth-context";
 import { useToast } from "@/hooks/use-toast";
@@ -174,7 +174,7 @@ export default function Help() {
     },
     {
       question: "Is there a free trial?",
-      answer: `Instead of a free trial, every plan comes with a 30-day money-back guarantee. If ProfitPad isn't right for you, email ${SUPPORT_EMAIL} within 30 days of your first payment and we'll refund you in full.`
+      answer: `Yes. New accounts get ${TRIAL_DAYS} days of full access for free, with no card needed. After that, every plan still comes with a ${MONEY_BACK_DAYS}-day money-back guarantee: email ${SUPPORT_EMAIL} within ${MONEY_BACK_DAYS} days of your first payment for a full refund.`
     },
     {
       question: "How do I track expenses for tax purposes?",

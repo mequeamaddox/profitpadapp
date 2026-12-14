@@ -3,14 +3,15 @@ import type { Express, RequestHandler } from "express";
 import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "./db";
 import { emailLog, emailSuppressions, leads, payments, subscriptions, users, type User } from "@shared/schema";
-import { MONEY_BACK_DAYS, PAID_PLAN_PRICES, PROMO, activePromo, SUPPORT_EMAIL } from "@shared/plans";
+import { MONEY_BACK_DAYS, PAID_PLAN_PRICES, PROMO, TRIAL_DAYS, activePromo, SUPPORT_EMAIL } from "@shared/plans";
 import { feeRule } from "@shared/fees";
 import { appUrl, emailEnabled, escapeHtml, sendEmail } from "./email";
 
 /*
  * Email funnel. Four sequences, all driven by what's in the database:
  *   lead     – asked for the free cheat sheet on the homepage
- *   nopay    – created an account but hasn't bought a plan
+ *   trial    – on the free trial, or it just ended without a plan
+ *   nopay    – older accounts made before the trial existed, no plan
  *   welcome  – just bought their first plan
  *   renew    – plan is about to run out (plans don't auto-renew)
  *
@@ -227,6 +228,85 @@ ProfitPad shows how much cash is tied up in unsold stock and flags items going s
 ${promo ? `\n${promo.text}\n` : ""}
 Plans start at $${PAID_PLAN_PRICES.starter.monthly}/month, with a ${MONEY_BACK_DAYS}-day money-back guarantee.`,
         cta: { label: "Get started", url: `${app}/register?utm_source=email&utm_campaign=lead4` },
+      };
+  }
+  return null;
+}
+
+function trialStep(step: string, user: User, ends: Date, now: Date): Mail | null {
+  const app = appUrl();
+  const promo = promoLine(now);
+  const endsOn = ends.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "America/New_York" });
+  const pick = { label: "Pick your plan", url: `${app}/onboarding?utm_source=email&utm_campaign=trial_${step}` };
+  switch (step) {
+    case "start":
+      return {
+        subject: "Your free trial is on. Do these 3 things first",
+        preheader: `${TRIAL_DAYS} days of full access, no card needed.`,
+        html:
+          h1("Your free trial has started") +
+          p(hi(user.firstName)) +
+          p(`You have full access to ProfitPad for ${TRIAL_DAYS} days, no card needed. The fastest way to see what it does:`) +
+          `<ol style="margin:6px 0;padding-left:20px">
+            <li style="margin:6px 0"><b>Log one sale you made this week.</b> Pick the marketplace and the fee fills itself in.</li>
+            <li style="margin:6px 0"><b>Add your last sourcing trip</b> to the mileage log. It adds up your deduction for the year.</li>
+            <li style="margin:6px 0"><b>Import your eBay or Amazon sales</b> from their reports to see your real profit in one go.</li>
+          </ol>`,
+        text: `${hi(user.firstName)}\n\nYou have full access to ProfitPad for ${TRIAL_DAYS} days, no card needed. Start here:\n1. Log one sale you made this week. The fee fills itself in.\n2. Add your last sourcing trip to the mileage log.\n3. Import your eBay or Amazon sales from their reports.`,
+        cta: { label: "Open ProfitPad", url: `${app}/?utm_source=email&utm_campaign=trial_start` },
+      };
+    case "d2":
+      return {
+        subject: "What most resellers miss in their first week",
+        preheader: "Lots & Bundles, stale inventory and your Monday profit email.",
+        html:
+          h1("A few things worth trying") +
+          p(hi(user.firstName)) +
+          `<ul style="margin:6px 0;padding-left:20px">
+            <li style="margin:6px 0"><b>Lots &amp; Bundles:</b> bought a bin or pallet? Enter what you paid once and ProfitPad splits it across every item.</li>
+            <li style="margin:6px 0"><b>Cash in inventory:</b> see how much money is sitting on your shelves and what's been there 60+ days.</li>
+            <li style="margin:6px 0"><b>Profit by source:</b> find out which thrift store or bin actually makes you money.</li>
+            <li style="margin:6px 0"><b>Monday email:</b> last week's profit, in your inbox every Monday.</li>
+          </ul>` +
+          p(`Your trial runs until ${endsOn}.`),
+        text: `${hi(user.firstName)}\n\nWorth trying this week: Lots & Bundles for bins and pallets, cash tied up in inventory, profit by sourcing spot, and the Monday profit email.\n\nYour trial runs until ${endsOn}.`,
+        cta: { label: "Open ProfitPad", url: `${app}/?utm_source=email&utm_campaign=trial_d2` },
+      };
+    case "left2":
+      return {
+        subject: "2 days left in your free trial",
+        preheader: `Pick a plan to keep everything you've added. From $${PAID_PLAN_PRICES.starter.monthly}/mo.`,
+        html:
+          h1("Your trial ends soon") +
+          p(hi(user.firstName)) +
+          p(`Your free trial ends on ${endsOn}. Pick a plan before then to keep adding sales, expenses and miles without a break. Everything you've added stays put.`) +
+          (promo ? promo.html : "") +
+          p(`Plans start at $${PAID_PLAN_PRICES.starter.monthly}/month, and your first payment is covered by our ${MONEY_BACK_DAYS}-day money-back guarantee.`),
+        text: `${hi(user.firstName)}\n\nYour free trial ends on ${endsOn}. Pick a plan to keep going; everything you've added stays put.\n${promo ? `\n${promo.text}\n` : ""}\nPlans start at $${PAID_PLAN_PRICES.starter.monthly}/month, with a ${MONEY_BACK_DAYS}-day money-back guarantee.`,
+        cta: pick,
+      };
+    case "ended":
+      return {
+        subject: "Your free trial has ended (your data is saved)",
+        preheader: "Pick a plan and pick up right where you left off.",
+        html:
+          h1("Your trial has ended") +
+          p(hi(user.firstName)) +
+          p("Your ProfitPad free trial is over. Everything you added is saved. Pick a plan and you'll be right back where you left off.") +
+          (promo ? promo.html : "") +
+          p(`Plans start at $${PAID_PLAN_PRICES.starter.monthly}/month. ${MONEY_BACK_DAYS}-day money-back guarantee.`),
+        text: `${hi(user.firstName)}\n\nYour ProfitPad free trial is over. Everything you added is saved; pick a plan to pick up where you left off.\n${promo ? `\n${promo.text}\n` : ""}\nPlans start at $${PAID_PLAN_PRICES.starter.monthly}/month, ${MONEY_BACK_DAYS}-day money-back guarantee.`,
+        cta: pick,
+      };
+    case "after3":
+      return {
+        subject: "Quick question",
+        preheader: "What would make ProfitPad worth it for you?",
+        html:
+          p(hi(user.firstName)) +
+          p("You tried ProfitPad but didn't pick a plan. Totally fine, but I'm curious: what was missing?") +
+          p("Price? A marketplace we don't support? Something confusing? Just hit reply and tell me. A real person reads every answer."),
+        text: `${hi(user.firstName)}\n\nYou tried ProfitPad but didn't pick a plan. What was missing? Price, a marketplace, something confusing? Just reply. A real person reads every answer.`,
       };
   }
   return null;
@@ -474,8 +554,31 @@ export async function runFunnels(now = new Date()) {
   const promo = activePromo(now);
   for (const u of allUsers) {
     if (!budget()) break;
-    if (isPaid(u) || u.isAdmin || !u.createdAt || new Date(u.createdAt) < FUNNEL_START || stop.has(lower(u.email!))) continue;
+    if (isPaid(u) || u.isAdmin || !u.createdAt || stop.has(lower(u.email!))) continue;
     const age = now.getTime() - new Date(u.createdAt).getTime();
+    if (u.trialEndsAt) {
+      // Free trial: the latest step that's due and not sent; never go back to an earlier one
+      const ends = new Date(u.trialEndsAt);
+      const left = ends.getTime() - now.getTime();
+      const order = ["start", "d2", "left2", "ended", "after3"];
+      const isDue: Record<string, boolean> = {
+        start: age >= H && left > 0,
+        d2: age >= 2 * D && left > 2 * D,
+        left2: left > 0 && left <= 2 * D,
+        ended: left <= 0 && left > -3 * D,
+        after3: left <= -3 * D && left > -10 * D,
+      };
+      const done = await sentSteps(u.email!, "trial");
+      const due = [...order].reverse().find((s) => isDue[s] && !done.has(s));
+      const later = due ? order.slice(order.indexOf(due) + 1).some((s) => done.has(s)) : true;
+      if (due && !later && (await sendOnce(u.email!, "trial", due, trialStep(due, u, ends, now)))) sent++;
+    }
+    if (promo && PROMO && Date.parse(promo.endsAt) - now.getTime() <= 30 * H && age >= 2 * H && new Date(u.createdAt) >= FUNNEL_START) {
+      // Sale ending within 30 hours: one reminder per sale
+      if (await sendOnce(u.email!, "sale_end", promo.endsAt, saleEndingMail(u, now))) sent++;
+    }
+    if (u.trialEndsAt || new Date(u.createdAt) < FUNNEL_START) continue;
+    // Older accounts from before the trial (no trialEndsAt yet)
     const done = await sentSteps(u.email!, "nopay");
     // The most recent step that's due and not yet sent; earlier missed ones are skipped
     const due = (["7d", "3d", "1d", "1h"] as const).find(
@@ -484,10 +587,6 @@ export async function runFunnels(now = new Date()) {
     const later = due ? ["1h", "1d", "3d", "7d"].slice(["1h", "1d", "3d", "7d"].indexOf(due) + 1).some((s) => done.has(s)) : true;
     if (due && !later && age < 10 * D) {
       if (await sendOnce(u.email!, "nopay", due, nopayStep(due, u, now))) sent++;
-    }
-    // Sale ending within 30 hours: one reminder per sale
-    if (promo && PROMO && Date.parse(promo.endsAt) - now.getTime() <= 30 * H && age >= 2 * H) {
-      if (await sendOnce(u.email!, "sale_end", promo.endsAt, saleEndingMail(u, now))) sent++;
     }
   }
 

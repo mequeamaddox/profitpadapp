@@ -3,7 +3,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import { db, pool } from "./db";
 import { payments, users } from "@shared/schema";
 import { activeSubscription, cancelSubscription } from "./subscriptions";
-import { isPaidPlanId } from "@shared/plans";
+import { isPaidPlanId, trialActive } from "@shared/plans";
 
 /**
  * Admin dashboard API: signups, plans and payments, plus a few account
@@ -19,11 +19,12 @@ export const requireAdmin: RequestHandler = async (req: any, res, next) => {
   next();
 };
 
-type Status = "paying" | "no_plan" | "expired" | "teammate" | "admin";
+type Status = "paying" | "trial" | "no_plan" | "expired" | "teammate" | "admin";
 
-function statusOf(u: { isAdmin: boolean | null; teamOwnerId: string | null; subscriptionTier: string | null; planExpiresAt: Date | null }): Status {
+function statusOf(u: { isAdmin: boolean | null; teamOwnerId: string | null; subscriptionTier: string | null; planExpiresAt: Date | null; trialEndsAt: Date | null }): Status {
   if (u.isAdmin) return "admin";
   if (u.teamOwnerId) return "teammate";
+  if (trialActive(u)) return "trial";
   if (!u.subscriptionTier || u.subscriptionTier === "trial") return "no_plan";
   if (u.planExpiresAt && new Date(u.planExpiresAt) < new Date()) return "expired";
   return "paying";
@@ -36,7 +37,7 @@ export function registerAdminRoutes(app: Express, requireAuth: RequestHandler) {
 
   app.get("/api/admin/overview", ...guard, async (_req, res) => {
     const { rows: list } = await pool.query(
-      `SELECT id, is_admin, team_owner_id, subscription_tier, plan_expires_at, created_at FROM users`,
+      `SELECT id, is_admin, team_owner_id, subscription_tier, plan_expires_at, trial_ends_at, created_at FROM users`,
     );
     const all = list.map((u: any) => ({
       ...u,
@@ -45,6 +46,7 @@ export function registerAdminRoutes(app: Express, requireAuth: RequestHandler) {
         teamOwnerId: u.team_owner_id,
         subscriptionTier: u.subscription_tier,
         planExpiresAt: u.plan_expires_at,
+        trialEndsAt: u.trial_ends_at,
       }),
     }));
     const customers = all.filter((u) => u.status !== "admin" && u.status !== "teammate");
@@ -78,7 +80,7 @@ export function registerAdminRoutes(app: Express, requireAuth: RequestHandler) {
     const paying = count("paying");
     res.json({
       signups: { total: customers.length, today: since(1), week: since(7), month: since(30) },
-      status: { paying, noPlan: count("no_plan"), expired: count("expired"), teammates: count("teammate"), admins: count("admin") },
+      status: { paying, trial: count("trial"), noPlan: count("no_plan"), expired: count("expired"), teammates: count("teammate"), admins: count("admin") },
       conversion: customers.length ? Math.round((paying / customers.length) * 1000) / 10 : 0,
       revenue: { allTime: revenue(), month: revenue(30), week: revenue(7), payments: live.length, refunds: pay.length - live.length },
       byDay,
@@ -87,7 +89,7 @@ export function registerAdminRoutes(app: Express, requireAuth: RequestHandler) {
 
   app.get("/api/admin/users", ...guard, async (_req, res) => {
     const { rows } = await pool.query(`
-      SELECT u.id, u.email, u.first_name, u.last_name, u.subscription_tier, u.plan_expires_at,
+      SELECT u.id, u.email, u.first_name, u.last_name, u.subscription_tier, u.plan_expires_at, u.trial_ends_at,
              u.is_admin, u.team_owner_id, o.email AS team_owner_email,
              u.created_at, u.last_login_at,
              (SELECT count(*)::int FROM inventory_items i WHERE i.user_id = u.id) AS items,
@@ -103,7 +105,8 @@ export function registerAdminRoutes(app: Express, requireAuth: RequestHandler) {
         name: [u.first_name, u.last_name].filter(Boolean).join(" ") || null,
         plan: u.subscription_tier,
         planExpiresAt: u.plan_expires_at,
-        status: statusOf({ isAdmin: u.is_admin, teamOwnerId: u.team_owner_id, subscriptionTier: u.subscription_tier, planExpiresAt: u.plan_expires_at }),
+        status: statusOf({ isAdmin: u.is_admin, teamOwnerId: u.team_owner_id, subscriptionTier: u.subscription_tier, planExpiresAt: u.plan_expires_at, trialEndsAt: u.trial_ends_at }),
+        trialEndsAt: u.trial_ends_at,
         teamOwnerEmail: u.team_owner_email,
         createdAt: u.created_at,
         lastLoginAt: u.last_login_at,

@@ -4,7 +4,7 @@ import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "./db";
 import { storage } from "./storage";
 import { expenses, recurringExpenses, users, type RecurringExpense, type User } from "@shared/schema";
-import { SUPPORT_EMAIL } from "@shared/plans";
+import { SUPPORT_EMAIL, hasNoPlan, trialActive } from "@shared/plans";
 import { appUrl, emailEnabled, escapeHtml, sendEmail } from "./email";
 import { runDailyBackup } from "./backup";
 import { runFunnels } from "./funnels";
@@ -13,10 +13,10 @@ import { pruneVisits } from "./traffic";
 
 /* ---------- shared helpers ---------- */
 
-/** Same rule as checkTrialExpired: admins, or a paid plan that hasn't run out. */
-export function canAddData(user: Pick<User, "isAdmin" | "subscriptionTier" | "planExpiresAt">, now = new Date()) {
+/** Same rule as checkTrialExpired: admins, a running free trial, or a paid plan that hasn't run out. */
+export function canAddData(user: Pick<User, "isAdmin" | "subscriptionTier" | "planExpiresAt" | "trialEndsAt">, now = new Date()) {
   if (user.isAdmin) return true;
-  if (!user.subscriptionTier || user.subscriptionTier === "trial") return false;
+  if (hasNoPlan(user)) return trialActive(user, now);
   return !user.planExpiresAt || new Date(user.planExpiresAt) > now;
 }
 

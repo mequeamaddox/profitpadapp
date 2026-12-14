@@ -17,11 +17,11 @@ import { cn } from "@/lib/utils";
 import { Download, Search, UserPlus, Users, Wallet, Percent } from "lucide-react";
 import type { PaidPlanId } from "@shared/plans";
 
-type Status = "paying" | "no_plan" | "expired" | "teammate" | "admin";
+type Status = "paying" | "trial" | "no_plan" | "expired" | "teammate" | "admin";
 
 interface Overview {
   signups: { total: number; today: number; week: number; month: number };
-  status: { paying: number; noPlan: number; expired: number; teammates: number; admins: number };
+  status: { paying: number; trial: number; noPlan: number; expired: number; teammates: number; admins: number };
   conversion: number;
   revenue: { allTime: number; month: number; week: number; payments: number; refunds: number };
   byDay: { day: string; signups: number; paid: number }[];
@@ -59,6 +59,7 @@ interface PaymentRow {
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
   paying: { label: "Active plan", cls: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
+  trial: { label: "On trial", cls: "bg-lime-50 text-lime-800 ring-lime-200" },
   no_plan: { label: "No plan", cls: "bg-amber-50 text-amber-800 ring-amber-200" },
   expired: { label: "Expired", cls: "bg-rose-50 text-rose-700 ring-rose-200" },
   teammate: { label: "Teammate", cls: "bg-sky-50 text-sky-700 ring-sky-200" },
@@ -155,7 +156,7 @@ export default function Admin() {
               <Stat icon={UserPlus} label="Signups" value={String(overview?.signups.total ?? "—")}
                 sub={overview ? `${overview.signups.today} today · ${overview.signups.week} this week` : undefined} />
               <Stat icon={Users} label="Active plans" value={String(overview?.status.paying ?? "—")}
-                sub={overview ? `${overview.status.noPlan} no plan · ${overview.status.expired} expired` : undefined} />
+                sub={overview ? `${overview.status.trial} on trial · ${overview.status.noPlan} no plan · ${overview.status.expired} expired` : undefined} />
               <Stat icon={Percent} label="Signup → plan" value={overview ? `${overview.conversion}%` : "—"}
                 sub="of all signups (not counting teammates)" />
               <Stat icon={Wallet} label="Revenue (30 days)" value={overview ? usd(overview.revenue.month) : "—"}
@@ -192,7 +193,7 @@ export default function Admin() {
             <Card className="overflow-hidden">
               <div className="flex flex-col gap-3 border-b p-4 md:flex-row md:items-center md:justify-between">
                 <div className="flex flex-wrap gap-1.5">
-                  {(["all", "paying", "no_plan", "expired", "teammate"] as const).map((f) => (
+                  {(["all", "paying", "trial", "no_plan", "expired", "teammate"] as const).map((f) => (
                     <button key={f} onClick={() => setFilter(f)}
                       className={cn("rounded-full px-3 py-1.5 text-sm font-semibold transition-colors",
                         filter === f ? "bg-sidebar text-white" : "text-muted-foreground hover:bg-muted")}>

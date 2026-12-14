@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { nextPath } from "@/lib/utils";
 import { PLANS } from "@/components/billing/plans";
-import { MONEY_BACK_DAYS, chargePrice, defaultPeriod, isBillingPeriod, isPaidPlanId } from "@shared/plans";
+import { TRIAL_DAYS, chargePrice, defaultPeriod, isBillingPeriod, isPaidPlanId } from "@shared/plans";
 
 export default function Register() {
   const { register } = useAuthContext();
@@ -54,7 +54,7 @@ export default function Register() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="Start tracking your profit in under a minute."
+      subtitle={`Free for ${TRIAL_DAYS} days. No card needed.`}
       footer={
         <>
           Already have an account?{" "}
@@ -77,7 +77,7 @@ export default function Register() {
                 {chosenPlan.name} · ${chargePrice(chosenPlan.id, chosenPeriod)}/{chosenPeriod === "monthly" ? "month" : "year"}
               </p>
             </div>
-            <p className="max-w-[9rem] text-right text-xs text-muted-foreground">You'll pay by PayPal or card on the next step</p>
+            <p className="max-w-[9rem] text-right text-xs text-muted-foreground">Pay now, or start your {TRIAL_DAYS}-day free trial first</p>
           </div>
         )}
         {error && (
@@ -140,11 +140,11 @@ export default function Register() {
 
         <Button type="submit" className="h-11 w-full text-base" disabled={loading}>
           {loading && <Loader2 className="animate-spin" />}
-          {loading ? "Creating account..." : chosenPlan ? "Create account & continue" : "Create account"}
+          {loading ? "Creating account..." : chosenPlan ? "Create account & continue" : "Start my free trial"}
         </Button>
 
         <p className="text-center text-xs text-muted-foreground">
-          Covered by our {MONEY_BACK_DAYS}-day money-back guarantee. By creating an account you agree to our{" "}
+          No card needed for the trial. By creating an account you agree to our{" "}
           <a href="/terms" className="underline hover:text-foreground">Terms</a> and{" "}
           <a href="/privacy" className="underline hover:text-foreground">Privacy Policy</a>.
         </p>

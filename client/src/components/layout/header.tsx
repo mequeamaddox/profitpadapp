@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Search, Bell, Plus, LogOut, User as UserIcon } from "lucide-react";
 import AddMenuModal from "@/components/modals/add-menu-modal";
 import MobileNav from "./mobile-nav";
+import TrialBanner from "@/components/trial-banner";
 import { User, Reminder } from "@shared/schema";
 
 interface HeaderProps {
@@ -33,6 +34,7 @@ export default function Header({ title, subtitle }: HeaderProps) {
 
   return (
     <>
+      <TrialBanner />
       <header className="sticky top-0 z-30 border-b border-border/70 bg-background/80 px-4 py-3 backdrop-blur-md md:px-8 md:py-4">
         <div className="flex items-center gap-3">
           <MobileNav />

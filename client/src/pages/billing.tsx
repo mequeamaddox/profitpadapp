@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CalendarClock, ShieldCheck, Sparkles, LifeBuoy } from "lucide-react";
 import { PLANS, PLAN_NAMES, PeriodToggle, PlanCard } from "@/components/billing/plans";
-import { MONEY_BACK_DAYS, defaultPeriod, type BillingPeriod } from "@shared/plans";
+import { MONEY_BACK_DAYS, defaultPeriod, trialActive, trialDaysLeft, trialEnded, type BillingPeriod } from "@shared/plans";
 import PromoBanner from "@/components/promo-banner";
 import { AutoRenewCard, AutoRenewChoice, useAutoRenew } from "@/components/billing/auto-renew";
 
@@ -33,8 +33,11 @@ export default function Billing() {
 
   const tier = user.subscriptionTier || "trial";
   const isAdmin = user.isAdmin;
-  // "trial" means no plan yet (there's no free trial)
+  // "trial" means no paid plan yet; trialEndsAt says whether the free trial is running
   const noPlan = tier === "trial";
+  const onTrial = trialActive(user as any);
+  const trialOver = trialEnded(user as any);
+  const trialEnd = (user as any).trialEndsAt ? new Date((user as any).trialEndsAt) : null;
   const planEnd = user.planExpiresAt ? new Date(user.planExpiresAt) : null;
   const planExpired = !noPlan && !!planEnd && planEnd.getTime() < Date.now();
   const isTeammate = user.teamRole === "member";
@@ -58,7 +61,7 @@ export default function Billing() {
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Current plan</p>
-                    <p className="mt-0.5 text-xl font-bold">{isAdmin ? "Admin · full access" : PLAN_NAMES[tier] ?? tier}</p>
+                    <p className="mt-0.5 text-xl font-bold">{isAdmin ? "Admin · full access" : onTrial ? "Free trial" : PLAN_NAMES[tier] ?? tier}</p>
                     <p className="mt-0.5 text-sm text-muted-foreground">
                       {renewOn && !isTeammate && !planExpired
                         ? `Active${planEnd ? ` through ${fmtDate(planEnd)}` : ""}, renewing automatically.`
@@ -66,6 +69,10 @@ export default function Billing() {
                         ? `You're on ${user.teamOwnerName ?? "your owner"}'s team. They manage the plan and billing.`
                         : isAdmin
                         ? "Admin accounts have every feature with no limits."
+                        : onTrial
+                          ? `Full access until ${fmtDate(trialEnd!)} (${trialDaysLeft(user as any)} ${trialDaysLeft(user as any) === 1 ? "day" : "days"} left). Pick a plan below to keep going after that.`
+                        : trialOver
+                          ? `Your free trial ended ${fmtDate(trialEnd!)}. Everything you added is saved. Pick a plan to keep going.`
                         : noPlan
                           ? "Pick a plan below to start adding items and sales."
                           : planExpired

@@ -1,8 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import { storage } from './storage';
+import { hasNoPlan, trialActive } from '@shared/plans';
 
-// Adding data needs an active paid plan. There's no free trial: the "trial"
-// tier is what new accounts have before they pick a plan.
+// Adding data needs an active paid plan or a free trial that's still running.
+// The "trial" tier means "hasn't paid"; trialEndsAt says whether the trial is on.
 export const checkTrialExpired = async (req: Request, res: Response, next: NextFunction) => {
   const user = req.user as any;
   
@@ -21,10 +22,12 @@ export const checkTrialExpired = async (req: Request, res: Response, next: NextF
     return next();
   }
 
-  if (!userData.subscriptionTier || userData.subscriptionTier === 'trial') {
+  if (hasNoPlan(userData)) {
+    if (trialActive(userData)) return next();
     return res.status(402).json({
-      message: "Choose a plan to continue",
+      message: userData.trialEndsAt ? "Your free trial has ended. Choose a plan to keep adding data." : "Choose a plan to continue",
       needsPlan: true,
+      trialEnded: !!userData.trialEndsAt,
     });
   }
 

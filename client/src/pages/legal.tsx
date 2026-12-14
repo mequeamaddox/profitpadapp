@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { Mail, ShieldCheck, KeyRound, CreditCard } from "lucide-react";
 import PublicLayout from "@/components/layout/public-layout";
 import { Card } from "@/components/ui/card";
-import { MONEY_BACK_DAYS, SUPPORT_EMAIL } from "@shared/plans";
+import { MONEY_BACK_DAYS, SUPPORT_EMAIL, TRIAL_DAYS } from "@shared/plans";
 
 const UPDATED = "November 28, 2026";
 const Email = () => (
@@ -52,6 +52,11 @@ export function Terms() {
         <li>
           ProfitPad is a paid service. Prices are shown on our <a href="/#pricing">pricing section</a> in US dollars.
           You pay up front through PayPal, with a PayPal account or a debit or credit card.
+        </li>
+        <li>
+          New accounts get a free trial of {TRIAL_DAYS} days with full access. No payment details are needed for the trial, and it
+          never turns into a paid plan by itself. When it ends, your data stays in your account, and you can add new records again
+          once you pick a plan.
         </li>
         <li>
           At checkout you choose <strong>auto-renew</strong> or a <strong>one-time payment</strong>. With auto-renew, PayPal
