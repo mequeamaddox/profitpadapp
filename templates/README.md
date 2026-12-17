@@ -43,3 +43,5 @@ Keep text out of the bottom ~300px and right ~150px (TikTok UI). Videos are sile
   (poll-deathpile). Compare board() watch time with cmp-80 next run, and noon vs 7pm views.
   The product spotlight post has TikTok's "promotional content" disclosure on (metadata.tiktok.isBrandOrganic), as TikTok asks of posts promoting your own business.
   Batch: cmp-12, poll-deathpile, math-ebay-100, tip-after-xmas, spot-marketplace, cmp-25 (6 posts Dec 17-20).
+  Buffer upload_asset works again (Dec 16): upload by raw GitHub url, then attach {"video":{"id":<asset id>,"metadata":{"thumbnailOffset":0}}} in create_post.
+  Idea to test next run: every video so far is silent; synthesize a simple original beat/ticks with ffmpeg (no copyrighted music) and compare reach.
