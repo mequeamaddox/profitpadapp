@@ -37,3 +37,9 @@ Keep text out of the bottom ~300px and right ~150px (TikTok UI). Videos are sile
   Change: back to 2/day (12pm + 7pm ET) Mon-Wed, more "guess" math + a fee comparison + Lots & Bundles in the math format + tax-year-end checklist.
   Batch: templates/sources/build-dec13.py (math-ebay-18, cmp-80, math-stockx-150, lot-bin-60, tip-money, tax-dec31).
   Note: the 📅 emoji renders as "July 17" in Chrome; use ✅ instead.
+- Dec 16, 2026: cmp-80 ("Same $80 sale. Which app pays you most?") was the clear winner: 98 views, 3.2s avg watch, 2 likes. Other Dec 13-15 posts 23-34 views;
+  Dec 14 + 15 7pm posts showed only 1-2 views at report time (check whether evening posts keep stalling). 0 TikTok site visits, 0 signups, 0 purchases since Dec 2.
+  Change: new board() format in build-dec16.py = hook + fee board visible from frame 0 with "???" that reveal one by one (cmp-12, cmp-25). Also first comment poll
+  (poll-deathpile). Compare board() watch time with cmp-80 next run, and noon vs 7pm views.
+  The product spotlight post has TikTok's "promotional content" disclosure on (metadata.tiktok.isBrandOrganic), as TikTok asks of posts promoting your own business.
+  Batch: cmp-12, poll-deathpile, math-ebay-100, tip-after-xmas, spot-marketplace, cmp-25 (6 posts Dec 17-20).
